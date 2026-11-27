@@ -109,7 +109,7 @@ Kabul kriterleri *Verilen – Olduğunda – O zaman* (Given–When–Then) kal�
 |---------|--------|---------------|
 | **Must have** (olmazsa olmaz) | MVP bunlar olmadan teslim edilemez | FR-01 … FR-09, FR-12 |
 | **Should have** (olmalı) | Önemli, ama olmasa da sistem kullanılabilir | FR-10, FR-11, FR-13 |
-| **Could have** (olabilir) | Zaman kalırsa; değer katar | FR-14 … FR-17 (bonuslar) |
+| **Could have** (olabilir) | Zaman kalırsa; değer katar | FR-14 … FR-17, FR-19 … FR-21 (bonuslar) |
 | **Won't have** (bu sürümde yok) | Bilinçli olarak dışarıda bırakıldı | FR-18 |
 
 **Gerekçe:** Ders tanımındaki asgari kapsam "test tanımı, tarayıcı otomasyonu, rapor" olduğu için bu üçünü karşılayan her şey *Must* sayıldı. Web arayüzü (FR-12) teknik olarak API ile ikame edilebilse de canlı demo ve hedef kullanıcı (programcı olmayan test uzmanı) için gerekli olduğundan *Must* yapıldı.
