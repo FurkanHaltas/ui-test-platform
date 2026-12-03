@@ -172,3 +172,11 @@ form.accept { margin-top: 10px; }
 /* Veri odaklı testler (B3) */
 .data-values code { font-size: 12px; }
 .attempt .table { margin: 8px 0; }
+
+/* Kaydedici (B4) */
+.recorder { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; margin-bottom: 18px; }
+.recorder summary { cursor: pointer; }
+.recorder-form { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-top: 10px; }
+.recorder-form label { display: flex; flex-direction: column; font-size: 13px; font-weight: 600; gap: 4px; }
+.recorder-form input { font: inherit; font-size: 14px; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); min-width: 240px; }

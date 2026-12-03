@@ -8,6 +8,9 @@ Kullanım:
     python -m engine run x.yaml --update-baselines    # görsel referansları yeniden oluştur
     python -m engine run x.yaml --headed --slow-mo 800  # adımları yavaşça izle
     python -m engine validate examples/               # sadece YAML doğrulama, tarayıcı açmaz
+    python -m engine record http://127.0.0.1:8000/demo -o yeni.yaml --channel chrome
+                                                      # kaydedici: tarayıcıda gez, YAML oluşsun
+    python -m engine convert kayit.py --base-url URL -o yeni.yaml  # codegen kodunu çevir
 
 Çıkış kodları: 0 = hepsi geçti, 1 = en az bir test kaldı, 2 = geçersiz YAML.
 (CI'da, ör. GitHub Actions'ta, çıkış kodu 0 değilse iş kırmızı görünür.)
@@ -22,6 +25,7 @@ from playwright.sync_api import Error as PlaywrightError
 from engine.console import use_utf8_output
 from engine.dsl import DslError, TestDefinition, load_test
 from engine.page_errors import KIND_LABELS
+from engine.recorder import RecorderError, convert_codegen, record
 from engine.results import RunResult
 from engine.runner import DEFAULT_ARTIFACTS_DIR, run_tests
 
@@ -57,7 +61,20 @@ def main(argv=None) -> int:
     val_p = sub.add_parser("validate", help="YAML dosyalarını sadece doğrula")
     val_p.add_argument("paths", nargs="+", help=".yaml dosyaları veya klasörler")
 
+    rec_p = sub.add_parser("record", help="kaydedici: tarayıcıda gezinti -> YAML test")
+    rec_p.add_argument("url", help="kayda başlanacak adres; testin baseUrl'i olur")
+    _add_output_args(rec_p)
+    rec_p.add_argument("--channel", choices=["chrome", "msedge"], help="kurulu Chrome/Edge'i kullan")
+
+    conv_p = sub.add_parser("convert", help="playwright codegen Python çıktısını YAML'a çevir")
+    conv_p.add_argument("source", type=Path, help="codegen'in ürettiği .py dosyası")
+    conv_p.add_argument("--base-url", required=True, help="testin baseUrl'i")
+    _add_output_args(conv_p)
+
     args = parser.parse_args(argv)
+
+    if args.command in ("record", "convert"):
+        return record_command(args)
 
     tests = load_all(collect_files(args.paths))
     if tests is None:
@@ -79,6 +96,42 @@ def main(argv=None) -> int:
         print_run(run)
     print_summary(results)
     return 0 if all(r.status == "passed" for r in results) else 1
+
+
+def _add_output_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument("-o", "--output", type=Path, help="YAML'ın yazılacağı dosya (yoksa ekrana)")
+    p.add_argument("--name", default="Kaydedilen test", help="testin adı")
+    p.add_argument("--test-id-attribute", default="data-testid",
+                   help="testId locator'ı için HTML özniteliği (ör. saucedemo: data-test)")
+
+
+def record_command(args) -> int:
+    """record ve convert komutları: codegen kodunu alıp YAML'a çevirir."""
+    try:
+        if args.command == "record":
+            print(f"Kaydedici açılıyor: {args.url}")
+            print("Tarayıcıda testi yapın; bitirince tarayıcı penceresini kapatın.")
+            source = record(args.url, channel=args.channel, test_id_attribute=args.test_id_attribute)
+            base_url = args.url
+        else:
+            if not args.source.is_file():
+                raise RecorderError(f"Dosya bulunamadı: {args.source}")
+            source = args.source.read_text(encoding="utf-8")
+            base_url = args.base_url
+        result = convert_codegen(source, base_url, name=args.name,
+                                 test_id_attribute=args.test_id_attribute)
+    except (RecorderError, OSError) as e:
+        print(f"{RED}✗ {e}{RESET}")
+        return 2
+
+    if args.output:
+        args.output.write_text(result.yaml, encoding="utf-8")
+        print(f"{GREEN}✓{RESET} {result.step_count} adım yazıldı: {args.output}")
+    else:
+        print(result.yaml)
+    if result.skipped:
+        print(f"{YELLOW}⚠ {len(result.skipped)} satır çevrilemedi; YAML'da '# ÇEVRİLEMEDİ' yorumu olarak duruyor.{RESET}")
+    return 0
 
 
 def collect_files(paths: list[str]) -> list[Path]:

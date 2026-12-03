@@ -24,6 +24,7 @@ from api.artifacts import add_artifact_urls
 from api.db import get_conn
 from engine.dsl import DslError, parse_test
 from engine.page_errors import KIND_LABELS
+from engine.recorder import RecorderError, convert_codegen, record
 from engine.runner import DEFAULT_BASELINES_DIR
 
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
@@ -102,6 +103,23 @@ def tests_page(request: Request, conn=Depends(get_conn)):
 @router.get("/tests/new")
 def new_test_page(request: Request):
     return render(request, "test_edit.html", test=None, yaml_text=NEW_TEST_TEMPLATE, errors=[], runs=[])
+
+
+@router.post("/tests/record")
+def record_test(request: Request, url: str = Form(...), name: str = Form("Kaydedilen test"),
+                channel: str = Form("chrome")):
+    """Kaydediciyi (B4) bu bilgisayarda açar; tarayıcı kapanınca kaydı editöre doldurur.
+    İstek, kullanıcı tarayıcıyı kapatana kadar sürer. Test KAYDEDİLMEZ: kullanıcı önce
+    editörde kontrol eder, sonra "Kaydet"e basar."""
+    form = {"url": url, "name": name, "channel": channel}
+    try:
+        source = record(url, channel=channel if channel in ("chrome", "msedge") else None)
+        result = convert_codegen(source, url, name=name)
+    except RecorderError as e:
+        return render(request, "test_edit.html", 422, test=None, yaml_text=NEW_TEST_TEMPLATE,
+                      errors=[], runs=[], record_error=str(e), record_form=form)
+    return render(request, "test_edit.html", test=None, yaml_text=result.yaml, errors=[], runs=[],
+                  recorded=result, record_form=form)
 
 
 @router.post("/tests/new")

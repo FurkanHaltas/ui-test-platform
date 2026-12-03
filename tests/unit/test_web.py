@@ -246,3 +246,36 @@ def test_data_driven_report_shows_rows(client, conn):
     assert "Actual value: 1.250 TL" in page
     assert 'href="/artifacts/runs/7/r1/trace.zip"' in page  # satırın trace adresi çevrildi
     assert "<h2>Adımlar</h2>" not in page  # ana sonuçta adım yok, adımlar satırlarda
+
+
+def test_recorder_fills_editor_without_saving(client, monkeypatch):
+    from tests.unit.test_recorder import CODEGEN
+    import web.routes as routes
+
+    calls = {}
+
+    def fake_record(url, channel=None, test_id_attribute="data-testid", timeout_s=1800):
+        calls.update(url=url, channel=channel)
+        return CODEGEN  # gerçek tarayıcı açmak yerine hazır codegen çıktısı
+
+    monkeypatch.setattr(routes, "record", fake_record)
+    r = client.post("/tests/record", data={"url": "http://127.0.0.1:8000/demo", "name": "Kayıttan test",
+                                           "channel": "chrome"})
+    assert r.status_code == 200
+    assert calls == {"url": "http://127.0.0.1:8000/demo", "channel": "chrome"}
+    assert "Kayıt tamamlandı: 11 adım" in r.text
+    assert "name: &#34;Kayıttan test&#34;" in r.text  # YAML editöre geldi (HTML kaçışlı)
+    assert client.get("/").text.count("Kayıttan test") == 0  # kendiliğinden kaydedilmedi
+
+
+def test_recorder_error_is_shown(client, monkeypatch):
+    import web.routes as routes
+    from engine.recorder import RecorderError
+
+    def failing_record(*args, **kwargs):
+        raise RecorderError("Kayıt alınamadı: tarayıcı açılamadı")
+
+    monkeypatch.setattr(routes, "record", failing_record)
+    r = client.post("/tests/record", data={"url": "http://x", "name": "A", "channel": "chromium"})
+    assert r.status_code == 422
+    assert "Kayıt yapılamadı" in r.text and "tarayıcı açılamadı" in r.text

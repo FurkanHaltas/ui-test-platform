@@ -21,6 +21,32 @@
 </div>
 
 {% if saved %}<p class="flash" role="status">✓ Kaydedildi.</p>{% endif %}
+{% if recorded %}<p class="flash" role="status">✓ Kayıt tamamlandı: {{ recorded.step_count }} adım.
+  {% if recorded.skipped %}{{ recorded.skipped|length }} satır çevrilemedi ("# ÇEVRİLEMEDİ" yorumlarına bakın).{% endif %}
+  Kontrol edip <strong>Kaydet</strong>'e basın.</p>{% endif %}
+{% if record_error %}<div class="error-box" role="alert"><strong>Kayıt yapılamadı</strong><p>{{ record_error }}</p></div>{% endif %}
+
+{% if not test %}
+{% set rf = record_form or {} %}
+<details class="recorder" {% if not recorded %}open{% endif %}>
+  <summary><strong>● Tarayıcıda tıklayarak oluştur</strong> <span class="muted small">(kaydedici)</span></summary>
+  <form method="post" action="/tests/record" class="recorder-form"
+        onsubmit="this.querySelector('button').disabled = true; this.querySelector('button').textContent = 'Kayıt sürüyor… bitirince tarayıcı penceresini kapatın';">
+    <label>Başlangıç adresi <input name="url" value="{{ rf.url or 'http://127.0.0.1:8000/demo' }}" required></label>
+    <label>Test adı <input name="name" value="{{ rf.name or 'Kaydedilen test' }}" required></label>
+    <label>Tarayıcı
+      <select name="channel">
+        {% for value, label in [("chrome", "Kurulu Chrome"), ("msedge", "Kurulu Edge"), ("chromium", "Playwright Chromium")] %}
+        <option value="{{ value }}" {% if (rf.channel or "chrome") == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button type="submit" class="btn btn-primary">● Kaydı başlat</button>
+  </form>
+  <p class="small muted">Bu bilgisayarda bir tarayıcı açılır. Siteyi gezin; kontrol eklemek için kaydedicinin araç çubuğundaki
+    göz (görünürlük) ve "Assert text" düğmelerini kullanın. Bitirince tarayıcıyı kapatın: adımlar aşağıdaki editöre gelir.</p>
+</details>
+{% endif %}
 
 <div class="editor-layout">
   <section>
