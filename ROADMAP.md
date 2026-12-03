@@ -27,7 +27,7 @@ Rapor son haftaya bırakılmaz; her aşama kendi bölümünü `rapor/` klasörü
 - [x] B1 Otomatik sayfa hatası yakalama (konsol + ağ), 27.11.2026, bkz. K32
 - [x] B2 Tekrar deneme ve kararsız (flaky) test işareti, 27.11.2026, bkz. K33
 - [x] B3 Veri odaklı testler, 27.11.2026, bkz. K34
-- [ ] B4 Kaydedici (Playwright codegen → YAML)
+- [x] B4 Kaydedici (Playwright codegen → YAML), 03.12.2026, bkz. K35
 - [ ] B5 Zamanlanmış testler + bildirim
 - [ ] B6 Yapay zekâ ile hata açıklama (isteğe bağlı)
 

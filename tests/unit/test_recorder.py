@@ -92,18 +92,23 @@ def test_unsupported_lines_are_kept_as_comments():
         '    page.get_by_test_id("sepet-linki").click()\n'
         '    page.get_by_role("row").nth(1).click()\n'
         '    page.get_by_label("Şifre").press("Enter")\n'
-        '    expect(page.get_by_test_id("sepet-toplami")).to_contain_text("1.250")\n'
         '    with page.expect_popup() as popup_info:\n'
         '        page.get_by_role("link", name="Yardım").click()\n'
     )
     result = convert(source)
-    assert len(result.skipped) == 4
+    assert len(result.skipped) == 3
     assert result.step_count == 11  # diğer adımlar etkilenmedi
     assert '# ÇEVRİLEMEDİ (zincirleme ya da sıralı (nth/first) locator): page.get_by_role("row").nth(1).click()' in result.yaml
     assert "'press' işlemi DSL'de yok" in result.yaml
-    assert "'içerir' kontrolü yok" in result.yaml
     assert "desteklenmeyen kod yapısı" in result.yaml
     parse_test(result.yaml)  # yorumlar YAML'ı bozmaz
+
+
+def test_assert_text_button_becomes_expect_text():
+    # Kaydedicinin "Assert text" düğmesi to_contain_text üretir (öğenin tam metniyle)
+    source = CODEGEN.replace('to_have_text("1.250 TL")', 'to_contain_text("1.250 TL")')
+    step = parse_test(convert(source).yaml).steps[8]
+    assert step.kind == "expectText" and step.args.value == "1.250 TL"
 
 
 def test_test_id_attribute_is_written_when_not_default():

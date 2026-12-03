@@ -102,7 +102,7 @@ Veritabanı: `data/platform.db` (`UITP_DB` ortam değişkeniyle değiştirilebil
 python -m pytest
 ```
 
-111 test: 79 birim (tarayıcısız, ~1 sn), 24 entegrasyon ve 8 E2E (gerçek Chromium, internet gerekmez; toplam ~1,5 dk). E2E testleri sunucuyu ve worker'ı geçici bir klasörde kendileri başlatır; `data/platform.db`'ye dokunmaz.
+127 test: 94 birim (tarayıcısız, ~2 sn), 25 entegrasyon ve 8 E2E (gerçek Chromium, internet gerekmez; toplam ~1,5 dk). E2E testleri sunucuyu ve worker'ı geçici bir klasörde kendileri başlatır; `data/platform.db`'ye dokunmaz.
 Her çalıştırma `reports/test-raporu.html` (tarayıcıda açın) ve `reports/junit.xml` üretir. Ayrıntılar: [rapor/05-yazilim-testleri.md](rapor/05-yazilim-testleri.md).
 
 **CI:** `.github/workflows/ci.yml` her push ve pull request'te aynı testleri GitHub Actions'ta (Ubuntu) koşturur.
@@ -122,6 +122,19 @@ Demo: Sürüm 2.0'ın ürünler sayfasında bilerek konmuş 3 sayfa hatası var;
 YAML'ın köküne `retries: 2` yazarsanız kalan test temiz bir tarayıcı oturumuyla baştan en fazla 2 kez daha denenir. Önce kalıp sonra geçen test **"Kararsız"** rozetiyle işaretlenir; önceki denemelerin hata mesajı, ekran görüntüsü ve trace'i raporda "Önceki denemeler" bölümünde saklanır. Tekrar deneme hatayı gizlemez, görünür kılar.
 
 Demo: `examples/demo/kararsiz-kampanya.yaml` (sayfa 0–2 sn rastgele gecikmeyle yüklenir; birkaç kez koşturup farklı sonuçları görün).
+
+## Kaydedici: tıklayarak test oluşturma
+
+Test yazmak yerine tarayıcıda siteyi gezerek kaydedebilirsiniz:
+
+- **Web:** Testler → **+ Yeni test** → "Tarayıcıda tıklayarak oluştur" → adresi girip **Kaydı başlat**. Açılan tarayıcıda testi yapın, kontrol eklemek için kaydedicinin araç çubuğundaki göz (görünürlük) ve "Assert text" düğmelerini kullanın, sonra tarayıcıyı kapatın. Adımlar editöre gelir; kontrol edip **Kaydet**'e basın.
+- **CLI:**
+
+```powershell
+python -m engine record http://127.0.0.1:8000/demo -o yeni.yaml --channel chrome --name "Kayıttan test"
+```
+
+Kaydı Playwright'ın kendi kaydedicisi (`playwright codegen`) yapar; platform ürettiği Python kodunu YAML'a çevirir. DSL'de karşılığı olmayan işlemler (tuşa basma, sıralı locator gibi) YAML'da `# ÇEVRİLEMEDİ` yorumu olarak kalır. Elinizde bir codegen dosyası varsa: `python -m engine convert kayit.py --base-url URL -o yeni.yaml`.
 
 ## Veri odaklı testler
 

@@ -15,9 +15,9 @@ Durum: ✅ yazıldı · 🟡 malzeme hazır, rapor diline çevrilecek · ⏳ ilg
 | Temel işlevler çalışıyor | ✅ | Motor, API, worker, web arayüzü |
 | Veri saklama | ✅ | SQLite (`data/platform.db`), JSON sonuçlar, `artifacts/` |
 | Arayüz (web/CLI/API) | ✅ | Web arayüzü + CLI + REST API |
-| En az 3 fonksiyonel gereksinim | ✅ | 17 gereksinim gerçekleşti (bonuslar FR-14, FR-19, FR-20, FR-21 dahil) → [02-gereksinim-analizi.md](02-gereksinim-analizi.md) |
+| En az 3 fonksiyonel gereksinim | ✅ | 18 gereksinim gerçekleşti (bonuslar FR-14, FR-19…FR-22 dahil) → [02-gereksinim-analizi.md](02-gereksinim-analizi.md) |
 | En az bir hata/istisna yönetimi | ✅ | Türkçe doğrulama hataları, 404/422, timeout, `failed`/`error` ayrımı |
-| Otomatik testler | ✅ | 111 test (`python -m pytest`): 79 birim, 24 entegrasyon, 8 E2E → [05-yazilim-testleri.md](05-yazilim-testleri.md) |
+| Otomatik testler | ✅ | 127 test (`python -m pytest`): 94 birim, 25 entegrasyon, 8 E2E → [05-yazilim-testleri.md](05-yazilim-testleri.md) |
 | Sürüm kontrolü | ✅ | Git + [GitHub](https://github.com/FurkanHaltas/ui-test-platform), her push'ta CI |
 | Kurulum/çalıştırma belgesi | ✅ | [../README.md](../README.md) |
 
@@ -35,10 +35,10 @@ Durum: ✅ yazıldı · 🟡 malzeme hazır, rapor diline çevrilecek · ⏳ ilg
 | | Sequence | ✅ | [motor](../docs/uml/sequence-test-kosturma.md), [API üzerinden](../docs/uml/sequence-api-kosu.md) |
 | | Veritabanı / veri modeli | ✅ | [er-diyagrami.md](../docs/uml/er-diyagrami.md) + DSL formatı (README) |
 | **4. Uygulama geliştirme** | Geliştirme ortamı, klasör yapısı | 🟡 | README, CLAUDE.md |
-| | Temel algoritmalar | 🟡 | kararlar K2 (doğrulama), K7 (timeout hesabı), K15 (atomik kuyruk) |
+| | Temel algoritmalar | 🟡 | kararlar K2 (doğrulama), K7 (timeout hesabı), K15 (atomik kuyruk), K31 (görüntü karşılaştırma), K35 (ast ile kod → YAML dönüşümü) |
 | | API / modül yapısı | 🟡 | README uç nokta tablosu, `/docs` (Swagger) |
 | | Önemli kod bölümleri | ⬜ | Aşama 5'te seçilecek: `claim_next_run`, `_run_step`, `build_locator`, `_parse_step` |
-| | Ekran görüntüleri | ✅ | [ekran-goruntuleri/](ekran-goruntuleri/) (16 görüntü, görsel regresyon, sayfa hataları, kararsız test, veri odaklı test ve CI dahil); CLI çıktısı Aşama 5'te |
+| | Ekran görüntüleri | ✅ | [ekran-goruntuleri/](ekran-goruntuleri/) (17 görüntü, görsel regresyon, sayfa hataları, kararsız test, veri odaklı test, kaydedici ve CI dahil); CLI çıktısı Aşama 5'te |
 | **5. Yazılım testleri** | Test stratejisi | ✅ | [05-yazilim-testleri.md](05-yazilim-testleri.md) |
 | | Birim / entegrasyon / E2E testleri | ✅ | aynı dosya, 5.2–5.4 |
 | | Fonksiyonel test senaryoları | ✅ | aynı dosya, 5.5 |

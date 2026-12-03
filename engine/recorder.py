@@ -155,10 +155,11 @@ def _convert_expect(subject: ast.expr, method: str, args: list, base_url: str) -
         return "expectUrl", _relative(_constant(args[0]), base_url)
     if method == "to_be_visible" and not args:
         return "expectVisible", _locator(subject)
-    if method == "to_have_text" and len(args) == 1:
+    # Kaydedicinin "Assert text" düğmesi to_contain_text üretir ama değer olarak öğenin TAM
+    # metnini yazar; bu yüzden tam eşleşme (expectText) ile aynı sonucu verir. Kullanıcı metni
+    # elle kısaltırsa test kalır ve rapor bunu açıkça gösterir.
+    if method in ("to_have_text", "to_contain_text") and len(args) == 1:
         return "expectText", {**_locator(subject), "value": _constant(args[0])}
-    if method == "to_contain_text":
-        raise Unsupported("'içerir' kontrolü yok; tam metin için expectText kullanın")
     raise Unsupported(f"'{method}' kontrolü DSL'de yok")
 
 

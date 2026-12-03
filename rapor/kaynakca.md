@@ -42,6 +42,8 @@
 34. Microsoft. *Playwright — Page events (console, pageerror, response, requestfailed)*. https://playwright.dev/python/docs/api/class-page#events
 35. Micco, J. (2016). *Flaky Tests at Google and How We Mitigate Them*. Google Testing Blog. https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html
 36. SQLite. *ALTER TABLE* (sütun ekleme ile şema göçü). https://www.sqlite.org/lang_altertable.html
+37. Microsoft. *Playwright — Test generator (codegen)*. https://playwright.dev/python/docs/codegen
+38. Python Software Foundation. *ast — Abstract Syntax Trees*. https://docs.python.org/3/library/ast.html
 
 ## Test hedefi
-37. Sauce Labs. *Swag Labs demo uygulaması*. https://www.saucedemo.com/ — Örnek testlerin koşturulduğu, test otomasyonu alıştırması için yayınlanmış demo site.
+39. Sauce Labs. *Swag Labs demo uygulaması*. https://www.saucedemo.com/ — Örnek testlerin koşturulduğu, test otomasyonu alıştırması için yayınlanmış demo site.
