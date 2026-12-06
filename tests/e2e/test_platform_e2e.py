@@ -54,7 +54,7 @@ def test_create_test_in_editor(page: Page, platform):
     editor.fill(example("demo/giris.yaml", platform).replace("Demo - Başarılı giriş", "E2E - Editörden test"))
 
     expect(page.locator("#validation")).to_have_text("✓ Geçerli · 8 adım")
-    page.get_by_role("button", name="Kaydet").click()
+    page.get_by_role("button", name="Kaydet", exact=True).click()
 
     expect(page.get_by_role("status")).to_have_text("✓ Kaydedildi.")
     expect(page.get_by_role("heading", level=1)).to_have_text("E2E - Editörden test")
@@ -74,7 +74,7 @@ def test_invalid_test_is_rejected_with_turkish_errors(page: Page):
     expect(validation).to_contain_text("4. adım: bilinmeyen adım tipi 'tikla'")
 
     # Yine de kaydetmeye çalışırsa: sunucu reddeder, yazdıkları kaybolmaz
-    page.get_by_role("button", name="Kaydet").click()
+    page.get_by_role("button", name="Kaydet", exact=True).click()
     expect(page).to_have_url(re.compile(r"/tests/new$"))
     expect(validation).to_contain_text("bilinmeyen adım tipi 'tikla'")
     expect(editor).to_have_value(re.compile("tikla: "))
@@ -188,7 +188,7 @@ def test_visual_regression_flow(page: Page, platform):
     page.goto(f"/tests/{test_id}")
     editor = page.get_by_label("Test tanımı (YAML)")
     editor.fill(editor.input_value().replace("/demo\n", "/demo-v2\n"))
-    page.get_by_role("button", name="Kaydet").click()
+    page.get_by_role("button", name="Kaydet", exact=True).click()
     expect(page.get_by_role("status")).to_have_text("✓ Kaydedildi.")
     page.get_by_role("button", name="▶ Koştur").click()
 

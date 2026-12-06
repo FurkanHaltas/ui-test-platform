@@ -80,7 +80,7 @@
         <option value="{{ m }}" {% if test.schedule_minutes == m %}selected{% endif %}>{{ m|schedule_label|capitalize }}</option>
         {% endfor %}
       </select>
-      <button type="submit" class="btn btn-small">Kaydet</button>
+      <button type="submit" class="btn btn-small">Zamanlamayı kaydet</button>
     </form>
     <p class="small muted">{% if next_run %}Sonraki otomatik koşu: ~{{ next_run.strftime("%H:%M") }} (worker açıksa).
       Sonuç değişince (kaldı / düzeldi) bildirim oluşur.{% else %}Açılırsa test bu sıklıkla kendiliğinden koşar; sonuç değişince bildirim oluşur.{% endif %}</p>
