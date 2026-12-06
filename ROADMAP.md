@@ -20,7 +20,7 @@ Rapor son haftaya bırakılmaz; her aşama kendi bölümünü `rapor/` klasörü
 | 1–2 | ✅ Proje tanıtımı, gereksinim analizi (hikâyeler, kabul kriterleri, MoSCoW, izlenebilirlik), use case diyagramı |
 | 3 | ✅ Web arayüzü ekran görüntüleri (`rapor/ekran-goruntuleri/`); "4. Uygulama geliştirme" taslağı Aşama 5'e kaydı |
 | 4 | ✅ "5. Yazılım testleri" (`rapor/05-yazilim-testleri.md`); CI ekran görüntüsü |
-| 5 | ✅ Bölüm 3, 4, 6 yazıldı (06.12); ⏳ Word/PDF birleştirme, sunum slaytları, demo senaryosu ve provası |
+| 5 | ✅ Bölüm 3, 4, 6 yazıldı (06.12); ✅ Word/PDF birleştirme (07.12, `rapor/derle.py`); ⏳ sunum slaytları, demo senaryosu ve provası |
 
 ## Bonus listesi (MVP sonrası)
 - [x] Görsel regresyon (`expectScreenshot`; pixelmatch yerine Pillow, bkz. K31)

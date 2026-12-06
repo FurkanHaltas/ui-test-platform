@@ -1,0 +1,4 @@
+# Sadece rapor derlemek için (rapor/derle.py); uygulamanın çalışması için gerekmez.
+python-docx>=1.1
+markdown-it-py>=3.0
+pymupdf>=1.24

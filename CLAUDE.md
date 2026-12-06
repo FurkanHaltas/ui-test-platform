@@ -89,3 +89,9 @@ python -m api.seed                                # örnek testleri DB'ye yükle
 - B3 (veri odaklı): DSL `data:` + `${alan}` (`PLACEHOLDER`, `_check_placeholders`, `_substitute`, `TestDefinition.expand_rows`), runner `run_data_driven` (satır başına run_with_retries), `RunResult.rows/data_row`. Web adım tablosu `_macros.html → steps_table(steps, run_id)` makrosunda.
 - B4 (kaydedici): `engine/recorder.py` (record = codegen alt süreci, convert_codegen = ast ile Python → YAML, çıktı parse_test'ten geçer). CLI `record`/`convert`, web `POST /tests/record` (editörü doldurur, kaydetmez). Codegen etkileşimli: otomatik testte açılmaz, test_recorder_roundtrip codegen biçimli örnekle gidiş-dönüş yapar.
 - B5 (zamanlama + bildirim): `tests.schedule_minutes/last_scheduled_at`, `runs.trigger`, `notifications` tablosu; `db.enqueue_due_tests` (worker her turda), `worker/notify.py` (decide = sadece durum değişince; UITP_WEBHOOK_URL). Sayfa: `/notifications`; menü rozeti `unseen_notifications()` şablon geneli. Testlerde Playwright `name` kısmi eşleşir: aynı sayfada benzer adlı buton varsa `exact=True`.
+
+## Rapor derleme (Aşama 5)
+- `python rapor/derle.py --pdf` → `rapor/cikti/*.docx` + `.pdf` (Windows + Word gerekir; Word COM ile içindekiler güncellenir). Bağımlılıklar: `requirements-rapor.txt`.
+- Bölüm .md dosyaları kaynak; derle.py şekil satırlarını resimlere çevirir, uzun tabloları Eklere taşır (A matris, B hatalar, C kurulum, D ek şekiller, E test dosyaları, F US-4..6). Sınıf diyagramı raporda `sinif-diyagrami.md`'nin 2. ve 3. bloğundan (bölünmüş görünüm).
+- Kapakta köşeli parantezli alanlar (üniversite, öğrenci no, ders sorumlusu) `derle.py → KAPAK` içinde.
+

@@ -16,18 +16,18 @@ Platform üç katmandan ve iki çalışan süreçten oluşur (Şekil 3.1, [bile�
 
 ## 3.2 Kullanılan teknolojiler ve seçim gerekçeleri
 
-| Teknoloji | Kullanım yeri | Neden seçildi | Değerlendirilen alternatif |
-|-----------|--------------|---------------|----------------------------|
-| **Python 3.12** | Tüm sunucu tarafı | Test otomasyonu ve web için olgun kütüphaneler; okunabilir sözdizimi savunmada her satırın açıklanmasını kolaylaştırır. | Node.js (Playwright'ın ana dili) |
-| **Playwright** (senkron API) | Tarayıcı otomasyonu | Öğe hazır olana kadar kendiliğinden bekler (auto-wait), sabit bekleme gerektirmez; erişilebilirlik tabanlı locator'lar; trace kaydı; kendi kaydedicisi (codegen). Senkron API'si `async/await` gerektirmez (K10). | Selenium (bekleme elle yazılır, trace yok) |
-| **Pydantic v2** | DSL doğrulama, sonuç modeli, API şemaları | Tip ve kural doğrulamasını sınıf tanımından üretir; hataları yapısal döndürdüğü için Türkçeye çevrilebilir (K2). JSON'a yazma/okuma tek satır. | Elle `if` kontrolleri; JSON Schema |
-| **PyYAML** | Test dosyalarını okuma | YAML, kod bilmeyen birinin de okuyup yazabileceği bir format (K1). | JSON (yorum yazılamaz, tırnak yükü fazla) |
-| **FastAPI + Uvicorn** | Web sunucusu, REST API | Pydantic ile doğal uyum; API belgelerini (`/docs`) otomatik üretir; bağımlılık enjeksiyonu (`Depends`) ile her isteğe ayrı veritabanı bağlantısı. | Flask, Django (ORM ve yönetim paneli gereksizdi) |
-| **Jinja2** | Web sayfaları | Sunucu tarafında HTML üretir; JavaScript derleme adımı ve ayrı bir ön yüz projesi gerektirmez; metinleri otomatik kaçışlar (XSS koruması) (K23, K24). | React/Vue (ikinci dil, derleme zinciri) |
-| **SQLite** | Testler, koşular, bildirimler | Kurulum gerektirmeyen tek dosyalık veritabanı; WAL modu ile web ve worker aynı anda erişebilir; `UPDATE … RETURNING` ile atomik kuyruk (K15, K16). | PostgreSQL (ayrı sunucu), Redis (ayrı kuyruk servisi) |
-| **Pillow** | Görsel regresyon | Piksel karşılaştırmasını ~20 satırla yapmaya yeter (K31). | pixelmatch (kenar yumuşatma ayıklama burada gereksiz) |
-| **pytest, pytest-playwright, pytest-html** | Platformun kendi testleri | Python'un fiilî test aracı; fixture'larla geçici veritabanı ve sunucu; HTML/JUnit test raporu (K22, K28, K30). | unittest |
-| **Git, GitHub, GitHub Actions** | Sürüm kontrolü, sürekli entegrasyon | Her push'ta 147 testin temiz bir Ubuntu makinesinde otomatik koşması (K30). | Elle test |
+| Teknoloji (kullanım yeri) | Neden seçildi | Değerlendirilen alternatif |
+|-----------|---------------|----------------------------|
+| **Python 3.12** (tüm sunucu tarafı) | Test otomasyonu ve web için olgun kütüphaneler; okunabilir sözdizimi savunmada her satırın açıklanmasını kolaylaştırır. | Node.js (Playwright'ın ana dili) |
+| **Playwright** (senkron API; tarayıcı otomasyonu) | Öğe hazır olana kadar kendiliğinden bekler (auto-wait), sabit bekleme gerektirmez; erişilebilirlik tabanlı locator'lar; trace kaydı; kendi kaydedicisi (codegen). Senkron API'si `async/await` gerektirmez (K10). | Selenium (bekleme elle yazılır, trace yok) |
+| **Pydantic v2** (DSL doğrulama, sonuç modeli, API şemaları) | Tip ve kural doğrulamasını sınıf tanımından üretir; hataları yapısal döndürdüğü için Türkçeye çevrilebilir (K2). JSON'a yazma/okuma tek satır. | Elle `if` kontrolleri; JSON Schema |
+| **PyYAML** (test dosyalarını okuma) | YAML, kod bilmeyen birinin de okuyup yazabileceği bir format (K1). | JSON (yorum yazılamaz, tırnak yükü fazla) |
+| **FastAPI + Uvicorn** (web sunucusu, rest api) | Pydantic ile doğal uyum; API belgelerini (`/docs`) otomatik üretir; bağımlılık enjeksiyonu (`Depends`) ile her isteğe ayrı veritabanı bağlantısı. | Flask, Django (ORM ve yönetim paneli gereksizdi) |
+| **Jinja2** (web sayfaları) | Sunucu tarafında HTML üretir; JavaScript derleme adımı ve ayrı bir ön yüz projesi gerektirmez; metinleri otomatik kaçışlar (XSS koruması) (K23, K24). | React/Vue (ikinci dil, derleme zinciri) |
+| **SQLite** (testler, koşular, bildirimler) | Kurulum gerektirmeyen tek dosyalık veritabanı; WAL modu ile web ve worker aynı anda erişebilir; `UPDATE … RETURNING` ile atomik kuyruk (K15, K16). | PostgreSQL (ayrı sunucu), Redis (ayrı kuyruk servisi) |
+| **Pillow** (görsel regresyon) | Piksel karşılaştırmasını ~20 satırla yapmaya yeter (K31). | pixelmatch (kenar yumuşatma ayıklama burada gereksiz) |
+| **pytest, pytest-playwright, pytest-html** (platformun kendi testleri) | Python'un fiilî test aracı; fixture'larla geçici veritabanı ve sunucu; HTML/JUnit test raporu (K22, K28, K30). | unittest |
+| **Git, GitHub, GitHub Actions** (sürüm kontrolü, sürekli entegrasyon) | Her push'ta 147 testin temiz bir Ubuntu makinesinde otomatik koşması (K30). | Elle test |
 
 ## 3.3 UML use case diyagramı
 

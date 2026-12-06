@@ -47,7 +47,7 @@ Durum: ✅ yazıldı · 🟡 malzeme hazır, rapor diline çevrilecek · ⏳ ilg
 | **6. Sonuç ve değerlendirme** | Gerçekleşen gereksinimler, sorunlar, çözümler, sınırlılıklar, iyileştirmeler | ✅ | [06-sonuc-ve-degerlendirme.md](06-sonuc-ve-degerlendirme.md) |
 | | Sınırlılık notu | ✅ (6.4'e işlendi) | **Test kâhini (oracle) problemi:** platform sadece kullanıcının tanımladığı beklentileri kontrol eder, siteyi gezip iş kuralı hatalarını kendi başına bulamaz (doğrunun ne olduğunu bilemez). Görsel regresyon sorulmayan görsel değişiklikleri yakalayarak bunu kısmen genişletir. Konsol/ağ hatalarının otomatik yakalanması (B1, K32) bu sınırı biraz daha genişletir: doğrunun ne olduğunu bilmeden de hata sayılabilen türleri test yazılmadan yakalar. |
 | **7. Kaynakça** | | ✅ | [kaynakca.md](kaynakca.md) (sürekli güncellenir) |
-| **Birleştirme** | Tek Word/PDF belge, ekler, şekil numaraları | ⏳ | Sıradaki adım |
+| **Birleştirme** | Tek Word/PDF belge, ekler, şekil numaraları | ✅ | `cikti/UI-Test-Platformu-Proje-Raporu.docx` ve `.pdf` — yeniden üretmek için: `python rapor/derle.py --pdf` (gövde ~21 sayfa, ekler 12 sayfa) |
 
 ### 3. Sunum (10–15 dk, uygulama canlı test edilecek)
 | Konu | Durum |
