@@ -15,6 +15,9 @@ classDiagram
         +int timeout = 60000
         +int stepTimeout = 10000
         +str testIdAttribute = "data-testid"
+        +bool failOnPageErrors = false
+        +int retries = 0
+        +list? data
         +list steps
     }
     class LocatorSpec {
@@ -44,7 +47,12 @@ classDiagram
         +int step_timeout
         +str test_id_attribute
         +str source
+        +bool fail_on_page_errors
+        +int retries
+        +list data
+        +dict? data_row
         +list~StepSpec~ steps
+        +expand_rows() list~TestDefinition~
     }
     class DslError {
         <<Exception>>
@@ -120,6 +128,12 @@ classDiagram
         +int duration_ms
         +str? error
         +str? trace
+        +int attempt
+        +bool flaky
+        +list~PageError~ page_errors
+        +list~RunResult~ previous_attempts
+        +list~RunResult~ rows
+        +dict? data_row
         +list~StepResult~ steps
         +save_json(path)
         +load_json(path) RunResult
@@ -133,21 +147,53 @@ classDiagram
         +int duration_ms
         +str? error
         +str? screenshot
+        +str? note
+        +str? baseline
+        +str? diff
     }
-    RunResult "1" *-- "1..*" StepResult
+    class PageError {
+        <<Pydantic>>
+        +str kind
+        +str message
+        +str? url
+        +int? step
+        +int count
+    }
+    RunResult "1" *-- "0..*" StepResult
+    RunResult "1" *-- "0..*" PageError
+    RunResult "1" o-- "0..*" RunResult : önceki denemeler / veri satırları
 
     %% ---------- runner.py & cli.py ----------
     class runner {
         <<module>>
-        +run_tests(tests, headed, artifacts_dir, channel) list~RunResult~
-        +run_test(browser, test, artifacts_dir) RunResult
+        +run_tests(tests, ...) list~RunResult~
+        +run_data_driven(browser, test) RunResult
+        +run_with_retries(browser, test) RunResult
+        +run_test(browser, test, attempt) RunResult
     }
+    class PageErrorCollector {
+        +list~PageError~ errors
+        +int? step
+        -_on_console(msg)
+        -_on_exception(error)
+        -_on_response(response)
+        -_on_request_failed(request)
+    }
+    class recorder {
+        <<module>>
+        +record(url, channel) str
+        +convert_codegen(source, base_url) ConversionResult
+    }
+    runner ..> PageErrorCollector : her koşuda
+    PageErrorCollector ..> PageError : üretir
+    recorder ..> TestDefinition : parse_test ile doğrular
     class cli {
         <<module>>
         +main(argv) int
     }
     cli ..> TestDefinition : load_test()
     cli ..> runner
+    cli ..> recorder : record / convert
     runner ..> Step : execute()
     runner ..> RunResult : üretir
 ```
@@ -155,5 +201,6 @@ classDiagram
 ## Okuma notları
 - **Command deseni:** `Step` soyut komuttur. Her alt sınıf tek bir YAML adım tipini temsil eder. `runner` sadece `Step` arayüzünü bilir.
 - **İki model katmanı:** Pydantic modelleri (`TestHeader`, `LocatorSpec`) YAML'ı **doğrular**. `TestDefinition`/`StepSpec` doğrulanmış, temiz veridir. `Step` nesneleri ise bu veriyi tarayıcıda **uygular**.
+- **Bonuslar:** `PageErrorCollector` (B1, sayfa hataları), `run_with_retries` + `RunResult.previous_attempts/flaky` (B2), `expand_rows` + `run_data_driven` + `RunResult.rows` (B3), `recorder` (B4). `RunResult`'ın kendisini içermesi (önceki denemeler, veri satırları) aynı modelin iç içe kullanımıdır.
 - `?` işareti alanın boş (`None`) olabileceğini gösterir.
 - `StrOrLocator`: `StepSpec.args` ya düz metindir (`goto`, `expectUrl`, `screenshot`) ya da `LocatorSpec`/`ValueLocatorSpec`'tir (diğer adımlar).

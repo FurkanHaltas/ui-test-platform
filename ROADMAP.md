@@ -6,8 +6,8 @@
 | 2 | API (FastAPI) + SQLite + worker | 2 – 8 Ara | ✅ |
 | 3 | Web arayüzü + rapor ekranı + **yerel demo sitesi** → **MVP** | 9 – 15 Ara | ✅ |
 | 4 | Platformun kendi E2E testleri + GitHub (uzak depo) + GitHub Actions + bonus | 16 – 22 Ara | ✅ |
-| B | Bonuslar B1–B6 (bkz. aşağıdaki bonus yol haritası) | 30 Kas – 14 Ara | 🚧 |
-| 5 | Raporu birleştirme (Word/PDF), sunum, prova | **15** – 28 Ara | ⏳ |
+| B | Bonuslar B1–B5 (B6 kesildi; bkz. aşağıdaki bonus yol haritası) | 27 Kas – 6 Ara | ✅ |
+| 5 | Raporu birleştirme (Word/PDF), sunum, prova | **6** – 28 Ara | 🚧 |
 
 Teslim: **28 Aralık 2026** — çalışan yazılım, 12–20 sayfalık doküman, 10–15 dk sunum (uygulama canlı test edilecek).
 
@@ -20,7 +20,7 @@ Rapor son haftaya bırakılmaz; her aşama kendi bölümünü `rapor/` klasörü
 | 1–2 | ✅ Proje tanıtımı, gereksinim analizi (hikâyeler, kabul kriterleri, MoSCoW, izlenebilirlik), use case diyagramı |
 | 3 | ✅ Web arayüzü ekran görüntüleri (`rapor/ekran-goruntuleri/`); "4. Uygulama geliştirme" taslağı Aşama 5'e kaydı |
 | 4 | ✅ "5. Yazılım testleri" (`rapor/05-yazilim-testleri.md`); CI ekran görüntüsü |
-| 5 | "3. Tasarım" ve "6. Sonuç" bölümlerinin rapor diline çevrilmesi, önemli kod bölümleri, birleştirme, sunum slaytları, demo provası |
+| 5 | ✅ Bölüm 3, 4, 6 yazıldı (06.12); ⏳ Word/PDF birleştirme, sunum slaytları, demo senaryosu ve provası |
 
 ## Bonus listesi (MVP sonrası)
 - [x] Görsel regresyon (`expectScreenshot`; pixelmatch yerine Pillow, bkz. K31)
@@ -29,7 +29,7 @@ Rapor son haftaya bırakılmaz; her aşama kendi bölümünü `rapor/` klasörü
 - [x] B3 Veri odaklı testler, 27.11.2026, bkz. K34
 - [x] B4 Kaydedici (Playwright codegen → YAML), 03.12.2026, bkz. K35
 - [x] B5 Zamanlanmış testler + bildirim, 06.12.2026, bkz. K36
-- [ ] B6 Yapay zekâ ile hata açıklama (isteğe bağlı)
+- [ ] ~~B6 Yapay zekâ ile hata açıklama~~ — kesildi (06.12.2026): dış servis, API anahtarı ve internet gerektiriyordu; zaman Aşama 5'e (rapor + sunum) ayrıldı. Raporda "gelecekte yapılabilecek iyileştirmeler" (6.5) arasında.
 
 ## Bonus yol haritası (onaylandı 27.11.2026)
 

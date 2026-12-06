@@ -20,11 +20,10 @@ Durum işaretleri: ✅ gerçekleştirildi · ⏳ planlandı (aşama numarasıyla
 | FR-12 | Web arayüzü: test listesi, canlı doğrulamalı YAML editörü, koşu başlatma, koşu geçmişi ve rapor ekranı. | Must | ✅ |
 | FR-13 | Platformun kendi testleri GitHub Actions'ta her değişiklikte otomatik koşmalı. | Should | ✅ |
 | FR-14 | Görsel regresyon: ekran görüntüsünü önceki koşuyla karşılaştırma. | Could | ✅ (bonus) |
-| FR-15 | Kaydedici: tarayıcıda yapılan işlemleri YAML teste çevirme. | Could | ⏳ Bonus |
-| FR-16 | Yapay zekâ ile kalan testin hatasını açıklama. | Could | ⏳ Bonus |
+| FR-15 | Kullanıcı tarayıcıda siteyi gezerek (kaydederek) test oluşturabilmeli; kayıt YAML teste çevrilmeli, çevrilemeyen işlemler kullanıcıya gösterilmeli. | Could | ✅ (bonus B4) |
+| FR-16 | Yapay zekâ ile kalan testin hatasını açıklama. | Could | ➖ Yapılmadı (zaman kutusu kararı; bkz. 6.5) |
 | FR-17 | Kullanıcı bir testi belirli aralıklarla otomatik koşacak şekilde zamanlayabilmeli; test sonucu bir önceki koşuya göre değişince (bozulunca / düzelince) bildirim oluşmalı ve isteğe bağlı olarak bir webhook adresine gönderilmeli. | Could | ✅ (bonus B5) |
 | FR-18 | Firefox/WebKit desteği, kullanıcı hesapları, paralel koşu. | Won't | ➖ |
-| FR-22 | Kullanıcı tarayıcıda siteyi gezerek (kaydederek) test oluşturabilmeli; kayıt YAML teste çevrilmeli, çevrilemeyen işlemler kullanıcıya gösterilmeli. | Could | ✅ (bonus B4) |
 | FR-21 | Kullanıcı aynı test adımlarını bir veri tablosunun her satırıyla ayrı ayrı koşturabilmeli; sonuç satır satır raporlanmalı. | Could | ✅ (bonus B3) |
 | FR-20 | Kullanıcı, kalan bir testin belirli sayıda yeniden denenmesini isteyebilmeli; önce kalıp sonra geçen test "kararsız" olarak işaretlenmeli ve önceki denemelerin kanıtları saklanmalı. | Could | ✅ (bonus B2) |
 | FR-19 | Sistem, test yazılmasa da sayfadaki JavaScript hatalarını ve başarısız ağ isteklerini kaydedip raporlamalı; kullanıcı isterse bu durumda test kalmalı. | Could | ✅ (bonus B1) |
@@ -110,7 +109,7 @@ Kabul kriterleri *Verilen – Olduğunda – O zaman* (Given–When–Then) kal�
 |---------|--------|---------------|
 | **Must have** (olmazsa olmaz) | MVP bunlar olmadan teslim edilemez | FR-01 … FR-09, FR-12 |
 | **Should have** (olmalı) | Önemli, ama olmasa da sistem kullanılabilir | FR-10, FR-11, FR-13 |
-| **Could have** (olabilir) | Zaman kalırsa; değer katar | FR-14 … FR-17, FR-19 … FR-22 (bonuslar) |
+| **Could have** (olabilir) | Zaman kalırsa; değer katar | FR-14 … FR-17, FR-19 … FR-21 (bonuslar) |
 | **Won't have** (bu sürümde yok) | Bilinçli olarak dışarıda bırakıldı | FR-18 |
 
 **Gerekçe:** Ders tanımındaki asgari kapsam "test tanımı, tarayıcı otomasyonu, rapor" olduğu için bu üçünü karşılayan her şey *Must* sayıldı. Web arayüzü (FR-12) teknik olarak API ile ikame edilebilse de canlı demo ve hedef kullanıcı (programcı olmayan test uzmanı) için gerekli olduğundan *Must* yapıldı.
@@ -135,6 +134,6 @@ Kabul kriterleri *Verilen – Olduğunda – O zaman* (Given–When–Then) kal�
 | FR-14 | — | `test_visual` (6 test), E2E-8 `test_visual_regression_flow` |
 | FR-19 | — | `test_page_errors` (4 test), `test_web::test_report_shows_page_errors`, E2E-3/E2E-4 |
 | FR-17 | — | `test_notify` (17 test: bildirim kararı tablosu, webhook, worker akışı, zamanlayıcı), `test_db` (göç), `test_web` (zamanlama formu, bildirimler sayfası, API) |
-| FR-22 | — | `test_recorder` (11 test), `test_recorder_roundtrip` (gerçek Chromium), `test_web` (kaydedici rotası, 2), `test_cli` (convert, 2) |
+| FR-15 | — | `test_recorder` (11 test), `test_recorder_roundtrip` (gerçek Chromium), `test_web` (kaydedici rotası, 2), `test_cli` (convert, 2) |
 | FR-21 | — | `test_data_driven` (3 test), `test_dsl` (5 veri tablosu testi), `test_web::test_data_driven_report_shows_rows` |
 | FR-20 | — | `test_retries` (5 test), `test_db` (göç, flaky), `test_web::test_flaky_run_shows_badge_and_previous_attempts`, `test_dsl::test_retries_option_and_limits` |

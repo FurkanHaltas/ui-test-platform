@@ -1,4 +1,4 @@
-# Bileşen Diyagramı (Aşama 3 sonu)
+# Bileşen Diyagramı (son hali)
 
 ```mermaid
 flowchart LR
@@ -11,13 +11,15 @@ flowchart LR
         Demo["/demo · /demo-v2<br/>demo_site/"]
     end
     subgraph S2["Süreç 2: python -m worker"]
-        W["worker/main.py<br/>kuyruk döngüsü"]
+        W["worker/main.py<br/>kuyruk döngüsü<br/>+ zamanlayıcı (B5)"]
+        N["worker/notify.py<br/>bildirim (B5)"]
         E["engine/<br/>dsl · steps · runner"]
     end
     DB[("data/platform.db<br/>SQLite (WAL)<br/>tests · runs")]
     FS[("artifacts/runs/N/<br/>png · trace.zip")]
     PW["Chromium<br/>(Playwright)"]
     Site(["Hedef site"])
+    Hook(["Slack / Discord<br/>webhook (isteğe bağlı)"])
 
     API -- "INSERT runs (queued)" --> DB
     API -- "SELECT" --> DB
@@ -32,9 +34,13 @@ flowchart LR
     WEB -. "parse_test" .-> E
     U -. "editör canlı doğrulama<br/>POST /api/validate" .-> API
     PW -. "yerel demo testleri" .-> Demo
+    W --> N
+    N -- "notifications" --> DB
+    N -. "JSON (UITP_WEBHOOK_URL)" .-> Hook
 ```
 
 - API ile worker **ayrı süreçlerdir** ve birbirleriyle doğrudan konuşmaz. Tek ortak noktaları veritabanı ve `artifacts/` klasörüdür.
 - Web sayfaları ile JSON API aynı süreçte çalışır ve aynı veritabanı modülünü kullanır (K24).
 - Demo sitesi de aynı sunucudan yayınlanır; demo testlerinde "hedef site" odur (K25).
-- Aşama 4'te CI bu resme eklenecek.
+- Zamanlayıcı ayrı bir servis değildir: worker her turunda vadesi gelen testleri kuyruğa ekler (K36).
+- CI (GitHub Actions) bu resmin dışında, aynı kodu temiz bir Ubuntu makinesinde testleriyle birlikte çalıştırır.

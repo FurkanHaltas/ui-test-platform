@@ -26,6 +26,9 @@ flowchart LR
         UC8(["Testleri komut satırından koştur"])
         UC9(["Kuyruktaki koşuyu işle"])
         UC10(["Adımları tarayıcıda uygula"])
+        UC11(["Testi zamanla"])
+        UC12(["Bildirimleri incele"])
+        UC13(["Tarayıcıda kaydederek<br/>test oluştur"])
     end
 
     QA --- UC1
@@ -38,6 +41,11 @@ flowchart LR
     PM --- UC5
     CI --- UC8
     WRK --- UC9
+    QA --- UC11
+    QA --- UC13
+    PM --- UC12
+    WRK -. "«include» vadesi gelince" .-> UC11
+    UC13 -. "«include»" .-> UC2
 
     UC1 -. "«include»" .-> UC2
     UC3 -. "«include»" .-> UC2
@@ -73,6 +81,9 @@ rectangle "Otomatik UI Test Platformu" {
   usecase "Testleri komut\nsatırından koştur" as UC8
   usecase "Kuyruktaki koşuyu işle" as UC9
   usecase "Adımları tarayıcıda uygula" as UC10
+  usecase "Testi zamanla" as UC11
+  usecase "Bildirimleri incele" as UC12
+  usecase "Tarayıcıda kaydederek\ntest oluştur" as UC13
 }
 
 QA --> UC1
@@ -85,6 +96,10 @@ PM --> UC5
 PM --> UC7
 CI --> UC8
 WRK --> UC9
+QA --> UC11
+QA --> UC13
+PM --> UC12
+UC13 ..> UC2 : <<include>>
 
 UC1 ..> UC2 : <<include>>
 UC3 ..> UC2 : <<include>>
@@ -109,4 +124,7 @@ UC10 --> SITE
 | UC7 Koşu geçmişini listele | Proje yöneticisi | Teste/duruma göre süzülmüş geçmiş, testlerin son durumu. | FR-10 |
 | UC8 Komut satırından koştur | Geliştirici, CI | `python -m engine run ...`, çıkış koduyla sonuç. | FR-11, FR-13 |
 | UC9 Kuyruktaki koşuyu işle | Worker | En eski bekleyen koşuyu atomik olarak alır, sonucu yazar. | FR-08 |
-| UC10 Adımları tarayıcıda uygula | (dahil edilen) | Playwright ile Chromium'da adımları uygular, timeout'ları uygular. | FR-03, FR-04 |
+| UC10 Adımları tarayıcıda uygula | (dahil edilen) | Playwright ile Chromium'da adımları uygular, timeout'ları uygular; sayfa hatalarını toplar, kalırsa tekrar dener, veri satırlarını ayrı koşturur. | FR-03, FR-04, FR-19, FR-20, FR-21 |
+| UC11 Testi zamanla | Test uzmanı (worker vadesi gelince koşturur) | Test 1 dk–1 gün aralıklarla kendiliğinden koşar. | FR-17 |
+| UC12 Bildirimleri incele | Proje yöneticisi | Sonucu bozulan / düzelen testlerin listesi; isteğe bağlı webhook. | FR-17 |
+| UC13 Tarayıcıda kaydederek test oluştur | Test uzmanı | Siteyi gezer, kayıt YAML teste çevrilir ve doğrulanır. | FR-15 |
