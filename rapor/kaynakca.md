@@ -44,6 +44,8 @@
 36. SQLite. *ALTER TABLE* (sütun ekleme ile şema göçü). https://www.sqlite.org/lang_altertable.html
 37. Microsoft. *Playwright — Test generator (codegen)*. https://playwright.dev/python/docs/codegen
 38. Python Software Foundation. *ast — Abstract Syntax Trees*. https://docs.python.org/3/library/ast.html
+39. Slack. *Sending messages using incoming webhooks*. https://api.slack.com/messaging/webhooks
+40. Discord. *Webhook Resource — Execute Webhook*. https://discord.com/developers/docs/resources/webhook#execute-webhook
 
 ## Test hedefi
-39. Sauce Labs. *Swag Labs demo uygulaması*. https://www.saucedemo.com/ — Örnek testlerin koşturulduğu, test otomasyonu alıştırması için yayınlanmış demo site.
+41. Sauce Labs. *Swag Labs demo uygulaması*. https://www.saucedemo.com/ — Örnek testlerin koşturulduğu, test otomasyonu alıştırması için yayınlanmış demo site.

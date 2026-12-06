@@ -12,9 +12,9 @@ Test piramidi yaklaşımı [4] izlendi: çok sayıda hızlı birim testi, daha a
               ┌─────────┐
               │   E2E   │   8 test · ~48 sn · gerçek sunucu + worker + Chromium
              ┌┴─────────┴┐
-             │Entegrasyon│  25 test · ~105 sn · gerçek Chromium, yerel sayfalar
+             │Entegrasyon│  25 test · ~93 sn · gerçek Chromium, yerel sayfalar
            ┌─┴───────────┴─┐
-           │     Birim     │ 94 test · ~2 sn · tarayıcı yok
+           │     Birim     │ 114 test · ~5 sn · tarayıcı yok
            └───────────────┘
 ```
 
@@ -31,15 +31,16 @@ Test piramidi yaklaşımı [4] izlendi: çok sayıda hızlı birim testi, daha a
 - **Gereksinime bağlılık:** Her kabul kriterinin onu doğrulayan testi vardır (bkz. 2.3 ve 2.5 izlenebilirlik matrisi).
 - **Kendi kendini test etme (dogfooding):** `examples/platform/arayuz.yaml`, platformun web editörünü platformun kendi YAML diliyle test eder. E2E testi bu YAML'ı worker'a koşturur.
 
-## 5.2 Birim testleri (94 test)
+## 5.2 Birim testleri (114 test)
 
 | Dosya | Test sayısı | Kapsam |
 |-------|------------:|--------|
 | `tests/unit/test_dsl.py` | 31 | Geçerli tanım, varsayılanlar, `failOnPageErrors` ve `retries` seçenekleri (0–5 sınırı), **veri tablosu** (satır üretme ve yer tutucu doldurma, satırda eksik alan, tablosuz yer tutucu, boş tablo, tırnaksız `${...}` ipucu), örnek dosyaların geçerliliği; 19 hata senaryosu (bilinmeyen adım, eksik/çift locator, `name`'in `role`'süz kullanımı, eksik `value`, bilinmeyen alan, virgül ipucu, YAML sözdizimi hatası ve satır numarası, eksik/geçersiz `baseUrl`, boş adım listesi, negatif timeout, eksik dosya…) |
 | `tests/unit/test_db.py` | 11 | **Şema göçü** (eski veritabanına `flaky` sütunu eklenir, veri korunur), kuyruğun ilk giren ilk çıkar (FIFO) çalışması, bir işin iki kez alınamaması, YAML kopyası, yarıda kalan koşuların `error` olması, silmede CASCADE, süzgeçler |
 | `tests/unit/test_api.py` | 9 | CRUD uç noktaları, 422 + Türkçe hata listesi, 404, kuyruğa almada 202, dosya adreslerinin üretilmesi, süzgeçler |
+| `tests/unit/test_notify.py` | 17 | Zamanlama ve bildirimler (B5): bildirim kararının 9 durum geçişi (tablo testi), webhook gönderimi (yerel sahte sunucu) ve kapalı porta gönderimde çökmeme, worker'ın sadece durum değişince bildirim üretmesi (sahte koşu sonuçlarıyla), zamanlayıcının vade hesabı (sahte saatle) ve yığılma önlemi |
 | `tests/unit/test_recorder.py` | 11 | Kaydedici dönüştürücüsü (B4): codegen biçimindeki örnekten geçerli YAML, göreli adresler, locator eşlemesi (placeholder → CSS dahil), yazmadan önceki gereksiz tıklamanın atılması, virgül/süslü parantez içeren değerler, çevrilemeyen satırların yorum olarak korunması, "Assert text" düğmesi, hatalı Python |
-| `tests/unit/test_web.py` | 21 | Kaydedici rotası (tarayıcı sahtelenerek: kayıt editöre dolar ama kaydedilmez; hata gösterimi), sayfaların açılması, veri satırları bölümü, "Kararsız" rozeti ve önceki denemeler, sayfa hataları tablosu (ve içindeki mesajların kaçışlanması), formlar ve 303 yönlendirmeleri, hatalı kayıtta metnin korunması, **XSS kaçışı**, otomatik yenileme, demo sitesinin iki sürümü, görsel referans güncellemede **path traversal koruması** |
+| `tests/unit/test_web.py` | 24 | Zamanlama formu ve etiketleri, bildirimler sayfası ve okunmamış rozeti, zamanlama/bildirim API'si, kaydedici rotası (tarayıcı sahtelenerek: kayıt editöre dolar ama kaydedilmez; hata gösterimi), sayfaların açılması, veri satırları bölümü, "Kararsız" rozeti ve önceki denemeler, sayfa hataları tablosu (ve içindeki mesajların kaçışlanması), formlar ve 303 yönlendirmeleri, hatalı kayıtta metnin korunması, **XSS kaçışı**, otomatik yenileme, demo sitesinin iki sürümü, görsel referans güncellemede **path traversal koruması** |
 | `tests/unit/test_cli.py` | 6 | Çıkış kodları 0/2, geçersiz dosya varken hiçbir testin koşmaması, `convert` komutu ve eksik dosya |
 | `tests/unit/test_helpers.py` | 5 | URL birleştirme, Türkçe karakterli klasör adları, hata mesajı kısaltma, Command nesnelerinin üretilmesi |
 
@@ -84,14 +85,14 @@ Otomatik testlerin yanında, sunumda canlı gösterilecek akışlar elle de dene
 
 ## 5.6 Test sonuçları
 
-Son tam koşu (03.12.2026, Windows 11, Python 3.12, Chromium 159 headless):
+Son tam koşu (06.12.2026, Windows 11, Python 3.12, Chromium 159 headless):
 
 | Katman | Test | Geçti | Kaldı | Süre |
 |--------|-----:|------:|------:|-----:|
-| Birim | 94 | 94 | 0 | ~2 sn |
-| Entegrasyon | 25 | 25 | 0 | ~105 sn |
-| E2E | 8 | 8 | 0 | ~49 sn |
-| **Toplam** | **127** | **127** | **0** | **~158 sn** |
+| Birim | 114 | 114 | 0 | ~5 sn |
+| Entegrasyon | 25 | 25 | 0 | ~93 sn |
+| E2E | 8 | 8 | 0 | ~47 sn |
+| **Toplam** | **147** | **147** | **0** | **~145 sn** |
 
 - Her `python -m pytest` çalıştırması `reports/junit.xml` (makine okur) ve `reports/test-raporu.html` (tarayıcıda açılan tek dosyalık rapor) üretir. Teslimde HTML rapor eklere konacak.
 - **Sürekli entegrasyon:** `.github/workflows/ci.yml` her push ve pull request'te aynı testleri temiz bir Ubuntu makinesinde koşturur, YAML örneklerini doğrular, katman katman özet tablo yazar ve raporları 14 gün saklar.
@@ -127,5 +128,6 @@ Ayrıntılı kayıt: [hata-kaydi.md](hata-kaydi.md) (belirti, kök neden, çöz�
 | H-11 | E2E testleri entegrasyon testlerinden önce koşunca Playwright çakışması | Test sırası denemesi | ✅ |
 | H-12 | CI'da kullanımdan kalkan Node.js 20 uyarısı | İlk CI koşusu | ✅ |
 | H-13 | `failOnPageErrors` ile kalan testte trace kaydedilmiyordu | B1'in entegrasyon testi | ✅ |
+| H-14 | Test sayfasında iki "Kaydet" butonu (belirsiz) | **E2E testi** | ✅ |
 
-Dikkat çekici olan: H-04 ve H-10 doğrudan platformun kendi otomatik testleri tarafından bulundu. H-07'yi ise platformun doğrulayıcısı, örnek test yazılırken yakaladı.
+Dikkat çekici olan: H-04, H-10, H-13 ve H-14 doğrudan platformun kendi otomatik testleri tarafından bulundu. H-07'yi ise platformun doğrulayıcısı, örnek test yazılırken yakaladı.

@@ -15,9 +15,9 @@ Durum: ✅ yazıldı · 🟡 malzeme hazır, rapor diline çevrilecek · ⏳ ilg
 | Temel işlevler çalışıyor | ✅ | Motor, API, worker, web arayüzü |
 | Veri saklama | ✅ | SQLite (`data/platform.db`), JSON sonuçlar, `artifacts/` |
 | Arayüz (web/CLI/API) | ✅ | Web arayüzü + CLI + REST API |
-| En az 3 fonksiyonel gereksinim | ✅ | 18 gereksinim gerçekleşti (bonuslar FR-14, FR-19…FR-22 dahil) → [02-gereksinim-analizi.md](02-gereksinim-analizi.md) |
+| En az 3 fonksiyonel gereksinim | ✅ | 19 gereksinim gerçekleşti (bonuslar FR-14, FR-17, FR-19…FR-22 dahil) → [02-gereksinim-analizi.md](02-gereksinim-analizi.md) |
 | En az bir hata/istisna yönetimi | ✅ | Türkçe doğrulama hataları, 404/422, timeout, `failed`/`error` ayrımı |
-| Otomatik testler | ✅ | 127 test (`python -m pytest`): 94 birim, 25 entegrasyon, 8 E2E → [05-yazilim-testleri.md](05-yazilim-testleri.md) |
+| Otomatik testler | ✅ | 147 test (`python -m pytest`): 114 birim, 25 entegrasyon, 8 E2E → [05-yazilim-testleri.md](05-yazilim-testleri.md) |
 | Sürüm kontrolü | ✅ | Git + [GitHub](https://github.com/FurkanHaltas/ui-test-platform), her push'ta CI |
 | Kurulum/çalıştırma belgesi | ✅ | [../README.md](../README.md) |
 
@@ -38,12 +38,12 @@ Durum: ✅ yazıldı · 🟡 malzeme hazır, rapor diline çevrilecek · ⏳ ilg
 | | Temel algoritmalar | 🟡 | kararlar K2 (doğrulama), K7 (timeout hesabı), K15 (atomik kuyruk), K31 (görüntü karşılaştırma), K35 (ast ile kod → YAML dönüşümü) |
 | | API / modül yapısı | 🟡 | README uç nokta tablosu, `/docs` (Swagger) |
 | | Önemli kod bölümleri | ⬜ | Aşama 5'te seçilecek: `claim_next_run`, `_run_step`, `build_locator`, `_parse_step` |
-| | Ekran görüntüleri | ✅ | [ekran-goruntuleri/](ekran-goruntuleri/) (17 görüntü, görsel regresyon, sayfa hataları, kararsız test, veri odaklı test, kaydedici ve CI dahil); CLI çıktısı Aşama 5'te |
+| | Ekran görüntüleri | ✅ | [ekran-goruntuleri/](ekran-goruntuleri/) (20 görüntü, görsel regresyon, sayfa hataları, kararsız test, veri odaklı test, kaydedici, zamanlama/bildirim ve CI dahil); CLI çıktısı Aşama 5'te |
 | **5. Yazılım testleri** | Test stratejisi | ✅ | [05-yazilim-testleri.md](05-yazilim-testleri.md) |
 | | Birim / entegrasyon / E2E testleri | ✅ | aynı dosya, 5.2–5.4 |
 | | Fonksiyonel test senaryoları | ✅ | aynı dosya, 5.5 |
 | | Test sonuçları | ✅ | 5.6: yerel koşu + ilk CI koşusu, `reports/test-raporu.html`, CI ekran görüntüsü |
-| | Tespit edilen ve giderilen hatalar | ✅ | [hata-kaydi.md](hata-kaydi.md) (11 kayıt), özeti 5.7 |
+| | Tespit edilen ve giderilen hatalar | ✅ | [hata-kaydi.md](hata-kaydi.md) (14 kayıt), özeti 5.7 |
 | **6. Sonuç ve değerlendirme** | Gerçekleşen gereksinimler, sorunlar, çözümler, sınırlılıklar, iyileştirmeler | 🟡 | Gereksinim tablosu, hata kaydı, kapsam dışı listesi, ROADMAP bonusları |
 | | Sınırlılık notu | 🟡 | **Test kâhini (oracle) problemi:** platform sadece kullanıcının tanımladığı beklentileri kontrol eder, siteyi gezip iş kuralı hatalarını kendi başına bulamaz (doğrunun ne olduğunu bilemez). Görsel regresyon sorulmayan görsel değişiklikleri yakalayarak bunu kısmen genişletir. Konsol/ağ hatalarının otomatik yakalanması (B1, K32) bu sınırı biraz daha genişletir: doğrunun ne olduğunu bilmeden de hata sayılabilen türleri test yazılmadan yakalar. |
 | **7. Kaynakça** | | ✅ | [kaynakca.md](kaynakca.md) (sürekli güncellenir) |

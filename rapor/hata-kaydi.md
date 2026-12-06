@@ -19,6 +19,7 @@ Durum: ✅ giderildi · ⚠️ geçici çözümle aşıldı · 🔓 açık
 | H-11 | 25.11.2026 | 4 | Test sırası denemesi | ✅ |
 | H-12 | 25.11.2026 | 4 | İlk CI koşusu | ✅ |
 | H-13 | 27.11.2026 | B1 | Entegrasyon testi | ✅ |
+| H-14 | 06.12.2026 | B5 | E2E testi | ✅ |
 
 ---
 
@@ -104,3 +105,9 @@ Durum: ✅ giderildi · ⚠️ geçici çözümle aşıldı · 🔓 açık
 - **Kök neden:** Sıralama hatası. Runner trace kaydını kapatırken "test kaldı mı?" diye bakıp karar veriyordu, ama sayfa hatası kontrolü trace kapatıldıktan **sonra** yapılıyordu. Trace kapatılırken test henüz "geçti" göründüğü için atılıyordu.
 - **Çözüm:** Sayfa hatası kontrolü, adımlar bittikten hemen sonra ve trace kapatılmadan önceye taşındı.
 - **Nasıl bulundu:** Testi yazarken "kalan testin trace'i saklanmalı" kuralını (K8) ayrıca doğrulayan bir satır eklendi; hatayı ilk koşuda o satır yakaladı. Var olan bir kuralı yeni özellikte de test etmenin değeri.
+
+## H-14 — Test sayfasında iki "Kaydet" butonu
+- **Belirti:** B5'te test sayfasına zamanlama kutusu eklenince görsel regresyon E2E testi kaldı: `get_by_role("button", name="Kaydet") resolved to 2 elements` (Playwright'ın katı modu, *strict mode*).
+- **Kök neden:** Sayfada artık iki "Kaydet" butonu vardı: YAML editörünün ve zamanlamanın. Bu sadece test sorunu değildi: ekran okuyucu kullanan biri için de iki buton ayırt edilemiyordu.
+- **Çözüm:** (1) Zamanlama butonunun adı "Zamanlamayı kaydet" yapıldı. (2) Ad değişikliği tek başına yetmedi: Playwright `name` aramasını varsayılan olarak **kısmi ve büyük/küçük harf duyarsız** yapar; "Kaydet", "Zamanlamayı kaydet" ile de eşleşir. E2E testlerinde editör butonu tam adla aranıyor (`exact=True`).
+- **Ders:** Rol + ad ile öğe bulmak (erişilebilirlik ağacı) arayüzdeki belirsizlikleri test sırasında ortaya çıkarır; CSS seçiciyle (`.btn-primary`) bu sorun fark edilmezdi. Kullanıcıların YAML testlerinde de `role` + `name` kısmi eşleşir; belirsizlik olursa Playwright açık bir hata verir.

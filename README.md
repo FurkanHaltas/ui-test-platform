@@ -102,7 +102,7 @@ Veritabanı: `data/platform.db` (`UITP_DB` ortam değişkeniyle değiştirilebil
 python -m pytest
 ```
 
-127 test: 94 birim (tarayıcısız, ~2 sn), 25 entegrasyon ve 8 E2E (gerçek Chromium, internet gerekmez; toplam ~1,5 dk). E2E testleri sunucuyu ve worker'ı geçici bir klasörde kendileri başlatır; `data/platform.db`'ye dokunmaz.
+147 test: 114 birim (tarayıcısız, ~5 sn), 25 entegrasyon ve 8 E2E (gerçek Chromium, internet gerekmez; toplam ~1,5 dk). E2E testleri sunucuyu ve worker'ı geçici bir klasörde kendileri başlatır; `data/platform.db`'ye dokunmaz.
 Her çalıştırma `reports/test-raporu.html` (tarayıcıda açın) ve `reports/junit.xml` üretir. Ayrıntılar: [rapor/05-yazilim-testleri.md](rapor/05-yazilim-testleri.md).
 
 **CI:** `.github/workflows/ci.yml` her push ve pull request'te aynı testleri GitHub Actions'ta (Ubuntu) koşturur.
@@ -122,6 +122,16 @@ Demo: Sürüm 2.0'ın ürünler sayfasında bilerek konmuş 3 sayfa hatası var;
 YAML'ın köküne `retries: 2` yazarsanız kalan test temiz bir tarayıcı oturumuyla baştan en fazla 2 kez daha denenir. Önce kalıp sonra geçen test **"Kararsız"** rozetiyle işaretlenir; önceki denemelerin hata mesajı, ekran görüntüsü ve trace'i raporda "Önceki denemeler" bölümünde saklanır. Tekrar deneme hatayı gizlemez, görünür kılar.
 
 Demo: `examples/demo/kararsiz-kampanya.yaml` (sayfa 0–2 sn rastgele gecikmeyle yüklenir; birkaç kez koşturup farklı sonuçları görün).
+
+## Zamanlanmış testler ve bildirimler
+
+Test sayfasındaki **Zamanlama** kutusundan testi 1, 5, 15, 30, 60 dakikada ya da günde bir otomatik koşacak şekilde ayarlayın (worker açık olmalı). Zamanlanmış koşular listelerde ⏱ ile görünür.
+
+Bir testin sonucu bir önceki koşuya göre **değişince** bildirim oluşur: bozulunca "⚠ Kaldı", düzelince "✓ Düzeldi". Kalmaya devam eden test tekrar bildirim üretmez. Bildirimler menüdeki **Bildirimler** sayfasında, okunmamış sayısıyla görünür. Slack/Discord'a da göndermek için worker'ı webhook adresiyle başlatın:
+
+```powershell
+$env:UITP_WEBHOOK_URL = "https://hooks.slack.com/services/..."; python -m worker
+```
 
 ## Kaydedici: tıklayarak test oluşturma
 
