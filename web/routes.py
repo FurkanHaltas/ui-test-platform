@@ -10,6 +10,7 @@ doğrulama için kullanılır (web/static/editor.js); o olmadan da her şey çal
 """
 
 import json
+import os
 import shutil
 from datetime import datetime
 from pathlib import Path
@@ -71,6 +72,21 @@ templates.env.filters["ms"] = format_ms
 templates.env.filters["time"] = format_time
 templates.env.globals["STATUS_LABELS"] = STATUS_LABELS
 templates.env.globals["PAGE_ERROR_LABELS"] = KIND_LABELS
+templates.env.globals["SCHEDULE_CHOICES"] = db.SCHEDULE_CHOICES
+
+
+def unseen_notifications() -> int:
+    """Menüdeki "Bildirimler" rozeti için. Her sayfada çağrıldığı için şablon geneli olarak
+    tanımlı; kısa ömürlü kendi bağlantısını açar."""
+    conn = db.connect()
+    try:
+        return db.count_unseen_notifications(conn)
+    finally:
+        conn.close()
+
+
+templates.env.globals["unseen_notifications"] = unseen_notifications
+templates.env.filters["schedule_label"] = lambda m: "kapalı" if m is None else ("her gün" if m == 1440 else f"her {m} dk")
 
 
 def render(request: Request, name: str, status_code: int = 200, **context) -> HTMLResponse:
@@ -138,7 +154,9 @@ def edit_test_page(request: Request, test_id: int, conn=Depends(get_conn)):
     test = test_or_404(conn, test_id)
     runs = db.list_runs(conn, test_id=test_id, limit=10)
     return render(request, "test_edit.html", test=test, yaml_text=test["yaml"], errors=[], runs=runs,
-                  saved=request.query_params.get("saved") == "1")
+                  saved=request.query_params.get("saved") == "1",
+                  scheduled=request.query_params.get("scheduled") == "1",
+                  next_run=db.next_scheduled_at(test))
 
 
 @router.post("/tests/{test_id}")
@@ -165,6 +183,23 @@ def delete_test(test_id: int, conn=Depends(get_conn)):
 def run_test(test_id: int, conn=Depends(get_conn)):
     run_id = db.create_run(conn, test_or_404(conn, test_id))
     return redirect(f"/runs/{run_id}")
+
+
+@router.post("/tests/{test_id}/schedule")
+def set_schedule(test_id: int, minutes: str = Form(""), conn=Depends(get_conn)):
+    """Zamanlamayı açar/kapatır (B5). Boş değer = kapalı; sadece listedeki değerler kabul edilir."""
+    test_or_404(conn, test_id)
+    value = int(minutes) if minutes.isdigit() and int(minutes) in db.SCHEDULE_CHOICES else None
+    db.set_schedule(conn, test_id, value)
+    return redirect(f"/tests/{test_id}?scheduled=1")
+
+
+@router.get("/notifications")
+def notifications_page(request: Request, conn=Depends(get_conn)):
+    items = db.list_notifications(conn)
+    db.mark_notifications_seen(conn)  # sayfa açılınca okundu sayılır
+    return render(request, "notifications.html", items=items,
+                  webhook_configured=bool(os.environ.get("UITP_WEBHOOK_URL")))
 
 
 @router.post("/run-all")

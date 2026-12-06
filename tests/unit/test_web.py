@@ -279,3 +279,33 @@ def test_recorder_error_is_shown(client, monkeypatch):
     r = client.post("/tests/record", data={"url": "http://x", "name": "A", "channel": "chromium"})
     assert r.status_code == 422
     assert "Kayıt yapılamadı" in r.text and "tarayıcı açılamadı" in r.text
+
+
+def test_schedule_form_and_labels(client, conn):
+    test_id = create(client)
+    r = client.post(f"/tests/{test_id}/schedule", data={"minutes": "15"}, follow_redirects=False)
+    assert r.status_code == 303
+    page = client.get(f"/tests/{test_id}?scheduled=1").text
+    assert "Zamanlama güncellendi" in page and "Sonraki otomatik koşu" in page
+    assert "⏱ her 15 dk" in client.get("/").text
+    client.post(f"/tests/{test_id}/schedule", data={"minutes": "7"})  # listede yok -> kapalı
+    assert db.get_test(conn, test_id)["schedule_minutes"] is None
+
+
+def test_notifications_page_and_unseen_badge(client, conn):
+    test_id = create(client)
+    run_id = db.create_run(conn, db.get_test(conn, test_id))
+    db.add_notification(conn, db.get_run(conn, run_id), "failed", "⚠ Kaldı: Web testi", None)
+    assert 'aria-label="1 okunmamış"' in client.get("/").text
+    page = client.get("/notifications").text
+    assert "⚠ Kaldı: Web testi" in page and "Webhook: kapalı" in page
+    assert "okunmamış" not in client.get("/").text  # sayfa açılınca okundu sayıldı
+
+
+def test_api_schedule_and_notifications(client):
+    test_id = client.post("/api/tests", json={"yaml": VALID}).json()["id"]
+    r = client.put(f"/api/tests/{test_id}/schedule", json={"minutes": 30})
+    assert r.status_code == 200 and r.json()["schedule_minutes"] == 30
+    assert client.put(f"/api/tests/{test_id}/schedule", json={"minutes": 7}).status_code == 422
+    assert client.put(f"/api/tests/{test_id}/schedule", json={"minutes": None}).json()["schedule_minutes"] is None
+    assert client.get("/api/notifications").json() == []

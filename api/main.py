@@ -27,7 +27,7 @@ from fastapi.staticfiles import StaticFiles
 from api import db
 from api.artifacts import add_artifact_urls
 from api.db import get_conn
-from api.schemas import RunDetailOut, RunOut, TestIn, TestOut, ValidationOut
+from api.schemas import NotificationOut, RunDetailOut, RunOut, ScheduleIn, TestIn, TestOut, ValidationOut
 from engine.dsl import DslError, TestDefinition, parse_test
 from web.routes import router as web_router
 
@@ -137,6 +137,21 @@ def delete_test(test_id: int, conn=Depends(get_conn)):
 # ---------------------------------------------------------------------------
 # Koşular
 # ---------------------------------------------------------------------------
+
+@app.put("/api/tests/{test_id}/schedule", response_model=TestOut, tags=["testler"])
+def set_schedule(test_id: int, body: ScheduleIn, conn=Depends(get_conn)):
+    """Testi belirli aralıklarla otomatik koşturur (B5); minutes=null kapatır."""
+    test_or_404(conn, test_id)
+    if body.minutes is not None and body.minutes not in db.SCHEDULE_CHOICES:
+        raise HTTPException(status_code=422, detail=f"Geçersiz aralık; izin verilenler: {db.SCHEDULE_CHOICES} (dakika)")
+    db.set_schedule(conn, test_id, body.minutes)
+    return dict(db.get_test(conn, test_id))
+
+
+@app.get("/api/notifications", response_model=list[NotificationOut], tags=["bildirimler"])
+def list_notifications(conn=Depends(get_conn)):
+    return [dict(r) for r in db.list_notifications(conn)]
+
 
 @app.post("/api/tests/{test_id}/runs", response_model=RunOut, status_code=202, tags=["koşular"])
 def queue_run(test_id: int, conn=Depends(get_conn)):

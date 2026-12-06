@@ -103,6 +103,8 @@ def test_migration_adds_flaky_column_to_old_database(tmp_path, monkeypatch):
     db.init_db(conn)
     run = db.list_runs(conn)[0]
     assert run["flaky"] == 0  # sütun eklendi, eski kayıt korundu
+    assert run["trigger"] == "manual"  # B5 sütunu da eklendi
+    assert db.get_test(conn, 1)["schedule_minutes"] is None
     assert run["status"] == "passed"
     db.init_db(conn)  # ikinci kez çalıştırmak zararsız
     conn.close()

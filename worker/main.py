@@ -1,6 +1,8 @@
 """Worker: kuyruktaki ('queued') koşuları sırayla alır ve test motoruyla çalıştırır.
 
 API'den ayrı bir süreçtir. API "şunu koştur" der, worker koşturur, sonucu veritabanına yazar.
+Ayrıca (B5) her turda zamanı gelen zamanlanmış testleri kuyruğa ekler ve koşu sonucu bir
+önceki koşuya göre değişince bildirim oluşturur (worker/notify.py).
 
 Çalıştırma:
     python -m worker                   # sürekli çalışır, Ctrl+C ile durur
@@ -17,6 +19,7 @@ from api import db
 from engine.console import use_utf8_output
 from engine.dsl import parse_test
 from engine.runner import run_tests
+from worker.notify import notify_run
 
 ARTIFACTS_DIR = Path("artifacts")
 
@@ -44,7 +47,17 @@ def process_next(conn, channel: Optional[str] = None) -> bool:
         message = f"koşu başlatılamadı: {str(e).splitlines()[0] if str(e) else type(e).__name__}"
         db.finish_run(conn, run["id"], "error", None, message, None)
         print(f"  ! #{run['id']} error: {message}", flush=True)
+
+    notification = notify_run(conn, run["id"])
+    if notification is not None:
+        print(f"  🔔 bildirim #{notification} oluşturuldu", flush=True)
     return True
+
+
+def schedule_due(conn) -> None:
+    """Zamanı gelen zamanlanmış testleri kuyruğa ekler (B5)."""
+    for run_id in db.enqueue_due_tests(conn):
+        print(f"⏱ zamanlanmış koşu #{run_id} kuyruğa eklendi", flush=True)
 
 
 def main(argv=None) -> int:
@@ -65,6 +78,7 @@ def main(argv=None) -> int:
 
     try:
         while True:
+            schedule_due(conn)
             worked = process_next(conn, channel=args.channel)
             if not worked:
                 if args.once:

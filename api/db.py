@@ -9,7 +9,7 @@ kuyruktur. Worker bu satırları sırayla alır (claim_next_run).
 
 import os
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Optional
 
@@ -24,7 +24,9 @@ CREATE TABLE IF NOT EXISTS tests (
     name        TEXT NOT NULL,
     yaml        TEXT NOT NULL,            -- kullanıcının yazdığı YAML, yorumlarıyla birlikte
     created_at  TEXT NOT NULL,
-    updated_at  TEXT NOT NULL
+    updated_at  TEXT NOT NULL,
+    schedule_minutes  INTEGER,            -- B5: kaç dakikada bir otomatik koşsun (NULL = kapalı)
+    last_scheduled_at TEXT                -- B5: zamanlayıcının bu testi en son kuyruğa aldığı an
 );
 
 CREATE TABLE IF NOT EXISTS runs (
@@ -40,7 +42,21 @@ CREATE TABLE IF NOT EXISTS runs (
     duration_ms  INTEGER,
     error        TEXT,
     result_json  TEXT,                    -- motorun RunResult çıktısı (adımlar dahil)
-    flaky        INTEGER NOT NULL DEFAULT 0  -- 1: önce kaldı, tekrar denemede geçti (B2)
+    flaky        INTEGER NOT NULL DEFAULT 0,  -- 1: önce kaldı, tekrar denemede geçti (B2)
+    trigger      TEXT NOT NULL DEFAULT 'manual'  -- B5: 'manual' (elle) ya da 'schedule' (zamanlayıcı)
+);
+
+-- B5: koşu sonucu bir önceki koşuya göre değişince oluşan bildirimler
+CREATE TABLE IF NOT EXISTS notifications (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_id         INTEGER NOT NULL REFERENCES runs(id) ON DELETE CASCADE,
+    test_id        INTEGER NOT NULL,
+    test_name      TEXT NOT NULL,
+    kind           TEXT NOT NULL CHECK (kind IN ('failed', 'recovered')),
+    message        TEXT NOT NULL,
+    created_at     TEXT NOT NULL,
+    webhook_status TEXT,                  -- NULL: webhook ayarlı değil; yoksa gönderim sonucu
+    seen           INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE INDEX IF NOT EXISTS idx_runs_status ON runs(status, id);
@@ -85,10 +101,17 @@ def migrate(conn: sqlite3.Connection) -> None:
     `CREATE TABLE IF NOT EXISTS` var olan bir tabloya yeni sütun eklemez. Bu yüzden sonradan
     eklenen sütunları burada kontrol edip yoksa ekliyoruz; mevcut veriler korunur.
     """
-    columns = {row["name"] for row in conn.execute("PRAGMA table_info(runs)")}
-    if "flaky" not in columns:  # B2 ile eklendi
-        with conn:
-            conn.execute("ALTER TABLE runs ADD COLUMN flaky INTEGER NOT NULL DEFAULT 0")
+    added = {
+        "runs": [("flaky", "INTEGER NOT NULL DEFAULT 0"),  # B2
+                 ("trigger", "TEXT NOT NULL DEFAULT 'manual'")],  # B5
+        "tests": [("schedule_minutes", "INTEGER"), ("last_scheduled_at", "TEXT")],  # B5
+    }
+    for table, new_columns in added.items():
+        existing = {row["name"] for row in conn.execute(f"PRAGMA table_info({table})")}
+        for name, definition in new_columns:
+            if name not in existing:
+                with conn:
+                    conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {definition}")
 
 
 def now() -> str:
@@ -146,12 +169,12 @@ FROM tests t
 # runs tablosu (= iş kuyruğu)
 # ---------------------------------------------------------------------------
 
-def create_run(conn, test: sqlite3.Row) -> int:
+def create_run(conn, test: sqlite3.Row, trigger: str = "manual") -> int:
     """Testi kuyruğa ekler. YAML kopyalanır: test sonradan düzenlense bile bu koşu değişmez."""
     with conn:
         cur = conn.execute(
-            "INSERT INTO runs (test_id, test_name, yaml, created_at) VALUES (?, ?, ?, ?)",
-            (test["id"], test["name"], test["yaml"], now()),
+            "INSERT INTO runs (test_id, test_name, yaml, created_at, trigger) VALUES (?, ?, ?, ?, ?)",
+            (test["id"], test["name"], test["yaml"], now(), trigger),
         )
     return cur.lastrowid
 
@@ -214,3 +237,92 @@ def fail_stale_runs(conn) -> int:
             (now(),),
         )
     return cur.rowcount
+
+
+# ---------------------------------------------------------------------------
+# Zamanlama (B5)
+# ---------------------------------------------------------------------------
+
+SCHEDULE_CHOICES = [1, 5, 15, 30, 60, 1440]  # dakika; 1 dk demo için
+
+
+def set_schedule(conn, test_id: int, minutes: Optional[int]) -> None:
+    """Zamanlamayı açar/kapatır. Açılınca ilk koşu worker'ın bir sonraki turunda yapılır."""
+    with conn:
+        conn.execute("UPDATE tests SET schedule_minutes = ?, last_scheduled_at = NULL WHERE id = ?",
+                     (minutes, test_id))
+
+
+def enqueue_due_tests(conn, at: Optional[datetime] = None) -> list[int]:
+    """Vadesi gelen zamanlanmış testleri kuyruğa ekler, eklenen koşuların numaralarını döndürür.
+
+    Vade: hiç zamanlanmamışsa hemen; değilse son zamanlamadan `schedule_minutes` dakika sonra.
+    Testin zaten sırada ya da koşmakta olan bir koşusu varsa yenisi eklenmez: yavaş bir test
+    kuyrukta üst üste yığılmasın.
+    """
+    at = at or datetime.now()
+    queued = []
+    rows = conn.execute(
+        """
+        SELECT t.* FROM tests t
+        WHERE t.schedule_minutes IS NOT NULL
+          AND NOT EXISTS (SELECT 1 FROM runs r WHERE r.test_id = t.id AND r.status IN ('queued', 'running'))
+        """
+    ).fetchall()
+    for test in rows:
+        last = test["last_scheduled_at"]
+        if last is not None and datetime.fromisoformat(last) + timedelta(minutes=test["schedule_minutes"]) > at:
+            continue  # vadesi gelmedi
+        queued.append(create_run(conn, test, trigger="schedule"))
+        with conn:
+            conn.execute("UPDATE tests SET last_scheduled_at = ? WHERE id = ?",
+                         (at.isoformat(timespec="seconds"), test["id"]))
+    return queued
+
+
+def next_scheduled_at(test: sqlite3.Row) -> Optional[datetime]:
+    """Zamanlanmış testin bir sonraki koşu zamanı (yaklaşık; worker turuna bağlı)."""
+    if test["schedule_minutes"] is None:
+        return None
+    if test["last_scheduled_at"] is None:
+        return datetime.now()
+    return datetime.fromisoformat(test["last_scheduled_at"]) + timedelta(minutes=test["schedule_minutes"])
+
+
+# ---------------------------------------------------------------------------
+# Bildirimler (B5)
+# ---------------------------------------------------------------------------
+
+def previous_final_status(conn, test_id: int, before_run_id: int) -> Optional[str]:
+    """Bu koşudan önceki son BİTMİŞ koşunun durumu (bildirim kararı için)."""
+    row = conn.execute(
+        "SELECT status FROM runs WHERE test_id = ? AND id < ? AND status IN ('passed', 'failed', 'error') "
+        "ORDER BY id DESC LIMIT 1",
+        (test_id, before_run_id),
+    ).fetchone()
+    return row["status"] if row else None
+
+
+def add_notification(conn, run: sqlite3.Row, kind: str, message: str,
+                     webhook_status: Optional[str]) -> int:
+    with conn:
+        cur = conn.execute(
+            "INSERT INTO notifications (run_id, test_id, test_name, kind, message, created_at, webhook_status) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (run["id"], run["test_id"], run["test_name"], kind, message, now(), webhook_status),
+        )
+    return cur.lastrowid
+
+
+def list_notifications(conn, limit: int = 100) -> list[sqlite3.Row]:
+    return conn.execute("SELECT * FROM notifications ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+
+
+def count_unseen_notifications(conn) -> int:
+    return conn.execute("SELECT COUNT(*) FROM notifications WHERE seen = 0").fetchone()[0]
+
+
+def mark_notifications_seen(conn) -> None:
+    with conn:
+        conn.execute("UPDATE notifications SET seen = 1 WHERE seen = 0")
+

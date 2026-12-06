@@ -27,7 +27,7 @@
   <tbody>
     {% for t in tests %}
     <tr>
-      <td><a href="/tests/{{ t.id }}" class="strong">{{ t.name }}</a></td>
+      <td><a href="/tests/{{ t.id }}" class="strong">{{ t.name }}</a>{% if t.schedule_minutes %} <span class="schedule-tag" title="Zamanlanmış test">⏱ {{ t.schedule_minutes|schedule_label }}</span>{% endif %}</td>
       <td>
         {% if t.last_run_id %}<a href="/runs/{{ t.last_run_id }}">{{ badge(t.last_run_status, t.last_run_flaky) }}</a>
         {% else %}{{ badge(None) }}{% endif %}

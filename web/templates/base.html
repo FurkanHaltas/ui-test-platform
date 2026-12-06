@@ -13,6 +13,8 @@
     <nav>
       <a href="/" {% if nav == "tests" %}aria-current="page"{% endif %}>Testler</a>
       <a href="/runs" {% if nav == "runs" %}aria-current="page"{% endif %}>Koşular</a>
+      {% set unseen = unseen_notifications() %}
+      <a href="/notifications" {% if nav == "notifications" %}aria-current="page"{% endif %}>Bildirimler{% if unseen %} <span class="badge badge-failed" aria-label="{{ unseen }} okunmamış">{{ unseen }}</span>{% endif %}</a>
       <a href="/demo/" target="_blank" rel="noopener">Demo site ↗</a>
       <a href="/docs" target="_blank" rel="noopener">API ↗</a>
     </nav>

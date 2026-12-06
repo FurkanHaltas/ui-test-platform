@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% set nav = "notifications" %}
+{% block title %}Bildirimler{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Bildirimler</h1>
+    <p class="muted">Bir testin sonucu bir önceki koşusuna göre <strong>değişince</strong> oluşur:
+      geçerken kalınca ya da kalırken yeniden geçince. Kalmaya devam eden test tekrar tekrar bildirim üretmez.</p>
+  </div>
+</div>
+
+<p class="small muted">Webhook: {% if webhook_configured %}açık (<code>UITP_WEBHOOK_URL</code>) — bildirimler ayrıca o adrese gönderiliyor.
+  {% else %}kapalı. Slack/Discord'a göndermek için worker'ı <code>UITP_WEBHOOK_URL</code> ortam değişkeniyle başlatın.{% endif %}</p>
+
+{% if items %}
+<table class="table">
+  <thead><tr><th>Zaman</th><th>Olay</th><th>Test</th><th>Mesaj</th><th>Webhook</th></tr></thead>
+  <tbody>
+    {% for n in items %}
+    <tr {% if not n.seen %}class="unseen"{% endif %}>
+      <td class="muted">{{ n.created_at|time }}</td>
+      <td>{% if n.kind == "failed" %}<span class="badge badge-failed">Kaldı</span>{% else %}<span class="badge badge-passed">Düzeldi</span>{% endif %}</td>
+      <td><a href="/runs/{{ n.run_id }}" class="strong">{{ n.test_name }}</a></td>
+      <td class="small">{{ n.message }}</td>
+      <td class="small muted">{{ n.webhook_status or "—" }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty"><p>Henüz bildirim yok.</p>
+  <p class="small muted">Bir testi zamanlayın (test sayfası → Zamanlama) ya da elle koşturun; sonucu değişince burada görünür.</p></div>
+{% endif %}
+{% endblock %}

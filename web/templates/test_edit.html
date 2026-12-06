@@ -70,11 +70,26 @@
 
   <aside>
     {% if test %}
+    <h2>Zamanlama</h2>
+    {% if scheduled %}<p class="flash" role="status">✓ Zamanlama güncellendi.</p>{% endif %}
+    <form method="post" action="/tests/{{ test.id }}/schedule" class="schedule-form">
+      <label for="minutes" class="sr-only">Koşma sıklığı</label>
+      <select name="minutes" id="minutes">
+        <option value="" {% if test.schedule_minutes is none %}selected{% endif %}>Kapalı</option>
+        {% for m in SCHEDULE_CHOICES %}
+        <option value="{{ m }}" {% if test.schedule_minutes == m %}selected{% endif %}>{{ m|schedule_label|capitalize }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-small">Kaydet</button>
+    </form>
+    <p class="small muted">{% if next_run %}Sonraki otomatik koşu: ~{{ next_run.strftime("%H:%M") }} (worker açıksa).
+      Sonuç değişince (kaldı / düzeldi) bildirim oluşur.{% else %}Açılırsa test bu sıklıkla kendiliğinden koşar; sonuç değişince bildirim oluşur.{% endif %}</p>
+
     <h2>Son koşular</h2>
     {% if runs %}
     <ul class="run-list">
       {% for r in runs %}
-      <li><a href="/runs/{{ r.id }}">#{{ r.id }}</a> {{ badge(r.status, r.flaky) }}
+      <li><a href="/runs/{{ r.id }}">#{{ r.id }}</a> {{ badge(r.status, r.flaky) }}{% if r.trigger == 'schedule' %} <span title="Zamanlanmış koşu">⏱</span>{% endif %}
           <span class="muted small">{{ r.created_at|time }} · {{ r.duration_ms|ms }}</span></li>
       {% endfor %}
     </ul>
