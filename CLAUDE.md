@@ -93,5 +93,5 @@ python -m api.seed                                # örnek testleri DB'ye yükle
 ## Rapor derleme (Aşama 5)
 - `python rapor/derle.py --pdf` → `rapor/cikti/*.docx` + `.pdf` (Windows + Word gerekir; Word COM ile içindekiler güncellenir). Bağımlılıklar: `requirements-rapor.txt`.
 - Bölüm .md dosyaları kaynak; derle.py şekil satırlarını resimlere çevirir, uzun tabloları Eklere taşır (A matris, B hatalar, C kurulum, D ek şekiller, E test dosyaları, F US-4..6). Sınıf diyagramı raporda `sinif-diyagrami.md`'nin 2. ve 3. bloğundan (bölünmüş görünüm).
-- Kapakta köşeli parantezli alanlar (üniversite, öğrenci no, ders sorumlusu) `derle.py → KAPAK` içinde.
+- Kapak metinleri `derle.py → KAPAK` içinde.
 

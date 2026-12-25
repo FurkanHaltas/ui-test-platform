@@ -37,15 +37,14 @@ ACCENT = RGBColor(0x1F, 0x3A, 0x68)
 GRAY = RGBColor(0x59, 0x59, 0x59)
 USABLE_WIDTH_CM = 16.0  # A4 (21 cm) - 2 x 2,5 cm kenar boşluğu
 
-# Kapak bilgileri: köşeli parantezli olanlar öğrenci tarafından doldurulmalı.
+# Kapak bilgileri
 KAPAK = {
-    "kurum": "[Üniversite adı]\n[Fakülte] · Bilgisayar Mühendisliği Bölümü",
+    "kurum": "Bilgisayar Mühendisliği Bölümü",
     "ders": "BİLS403 Yazılım Mühendisliği",
     "tur": "Dönem Projesi Raporu",
     "baslik": "Otomatik UI Test Platformu",
     "alt_baslik": "YAML ile tanımlanan uçtan uca web testlerinin gerçek tarayıcıda\nkoşturulması, raporlanması ve izlenmesi",
-    "ogrenci": "Hazırlayan: Furkan Haltas · Öğrenci No: [Öğrenci numarası]",
-    "hoca": "Ders Sorumlusu: [Öğretim üyesinin adı]",
+    "ogrenci": "Hazırlayan: Furkan Haltas",
     "tarih": "Aralık 2026",
     "depo": "Kaynak kod: github.com/FurkanHaltas/ui-test-platform",
 }
@@ -88,6 +87,12 @@ def render_diagrams() -> None:
             page.evaluate("""async c => {
                 const { svg } = await mermaid.render('g' + Math.random().toString(36).slice(2), c);
                 document.getElementById('d').innerHTML = svg;
+                // Mermaid SVG'yi kapsayıcıya sığdırır; doğal boyutuna açıyoruz ki baskıda net çıksın.
+                const el = document.querySelector('#d svg');
+                const w = el.viewBox.baseVal.width, h = el.viewBox.baseVal.height;
+                const k = Math.max(1, 1300 / w);
+                el.style.maxWidth = 'none';
+                el.setAttribute('width', w * k); el.setAttribute('height', h * k);
             }""", code)
             page.locator("#d").screenshot(path=str(SEKILLER / out))
             print("  çizildi:", out)
@@ -319,7 +324,6 @@ class Writer:
         line(KAPAK["baslik"], 28, bold=True, color=ACCENT, space_before=70, space_after=10)
         line(KAPAK["alt_baslik"], 12.5, color=GRAY)
         line(KAPAK["ogrenci"], 12, space_before=110)
-        line(KAPAK["hoca"], 12)
         line(KAPAK["depo"], 10.5, color=GRAY, space_before=24)
         line(KAPAK["tarih"], 12, space_before=60)
 

@@ -53,6 +53,6 @@ Durum: ✅ yazıldı · 🟡 malzeme hazır, rapor diline çevrilecek · ⏳ ilg
 | Konu | Durum |
 |------|-------|
 | İnternetten bağımsız yerel demo sitesi | ✅ `/demo` (Sürüm 1.0) ve `/demo-v2` (bilerek hatalı 2.0), bkz. K25 |
-| Demo senaryosu | 🟡 Malzeme hazır: `examples/demo/`, editörde canlı doğrulama, 2.0 regresyonu. Senaryo metni ve prova Aşama 5'te |
+| Demo senaryosu | ✅ Adımlar 9. slaytın notlarında ([sunum/konusma-notlari.md](sunum/konusma-notlari.md)); demo testleri 25.12'de doğrulandı |
 | Görünür tarayıcı: `--channel chrome` | ⚠️ bkz. [H-02](hata-kaydi.md) |
-| Slaytlar | ⏳ Aşama 5 |
+| Slaytlar | ✅ 15 slayt: [sunum/UI-Test-Platformu-Sunum.pdf](sunum/UI-Test-Platformu-Sunum.pdf), notlar [sunum/konusma-notlari.md](sunum/konusma-notlari.md) |

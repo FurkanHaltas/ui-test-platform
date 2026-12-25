@@ -22,7 +22,7 @@ Platform üç katmandan ve iki çalışan süreçten oluşur (Şekil 3.1, [bile�
 | **Playwright** (senkron API; tarayıcı otomasyonu) | Öğe hazır olana kadar kendiliğinden bekler (auto-wait), sabit bekleme gerektirmez; erişilebilirlik tabanlı locator'lar; trace kaydı; kendi kaydedicisi (codegen). Senkron API'si `async/await` gerektirmez (K10). | Selenium (bekleme elle yazılır, trace yok) |
 | **Pydantic v2** (DSL doğrulama, sonuç modeli, API şemaları) | Tip ve kural doğrulamasını sınıf tanımından üretir; hataları yapısal döndürdüğü için Türkçeye çevrilebilir (K2). JSON'a yazma/okuma tek satır. | Elle `if` kontrolleri; JSON Schema |
 | **PyYAML** (test dosyalarını okuma) | YAML, kod bilmeyen birinin de okuyup yazabileceği bir format (K1). | JSON (yorum yazılamaz, tırnak yükü fazla) |
-| **FastAPI + Uvicorn** (web sunucusu, rest api) | Pydantic ile doğal uyum; API belgelerini (`/docs`) otomatik üretir; bağımlılık enjeksiyonu (`Depends`) ile her isteğe ayrı veritabanı bağlantısı. | Flask, Django (ORM ve yönetim paneli gereksizdi) |
+| **FastAPI + Uvicorn** (web sunucusu, REST API) | Pydantic ile doğal uyum; API belgelerini (`/docs`) otomatik üretir; bağımlılık enjeksiyonu (`Depends`) ile her isteğe ayrı veritabanı bağlantısı. | Flask, Django (ORM ve yönetim paneli gereksizdi) |
 | **Jinja2** (web sayfaları) | Sunucu tarafında HTML üretir; JavaScript derleme adımı ve ayrı bir ön yüz projesi gerektirmez; metinleri otomatik kaçışlar (XSS koruması) (K23, K24). | React/Vue (ikinci dil, derleme zinciri) |
 | **SQLite** (testler, koşular, bildirimler) | Kurulum gerektirmeyen tek dosyalık veritabanı; WAL modu ile web ve worker aynı anda erişebilir; `UPDATE … RETURNING` ile atomik kuyruk (K15, K16). | PostgreSQL (ayrı sunucu), Redis (ayrı kuyruk servisi) |
 | **Pillow** (görsel regresyon) | Piksel karşılaştırmasını ~20 satırla yapmaya yeter (K31). | pixelmatch (kenar yumuşatma ayıklama burada gereksiz) |
@@ -31,7 +31,7 @@ Platform üç katmandan ve iki çalışan süreçten oluşur (Şekil 3.1, [bile�
 
 ## 3.3 UML use case diyagramı
 
-Üç insan aktörü (test uzmanı, geliştirici, proje yöneticisi) ve üç sistem aktörü (CI, worker, hedef web sitesi) vardır. 13 kullanım durumunun ortak noktası **"Test tanımını doğrula"**dır: test kaydedilirken, CLI'dan koşturulurken ya da kaydediciden gelirken her seferinde dahil edilir (`«include»`). "Hata kanıtını incele" ise rapor görüntülemeyi sadece test kaldığında genişletir (`«extend»`).
+Üç insan aktörü (test uzmanı, geliştirici, proje yöneticisi) ve üç sistem aktörü (CI, worker, hedef web sitesi) vardır. 13 kullanım durumunun ortak noktası **"Test tanımını doğrula"** adımıdır: test kaydedilirken, CLI'dan koşturulurken ya da kaydediciden gelirken her seferinde dahil edilir (`«include»`). "Hata kanıtını incele" ise rapor görüntülemeyi sadece test kaldığında genişletir (`«extend»`).
 
 *Şekil 3.2 — Use case diyagramı* → `docs/uml/use-case-diyagrami.md` (kullanım durumlarının açıklamaları ve gereksinim eşlemesi aynı dosyada)
 
